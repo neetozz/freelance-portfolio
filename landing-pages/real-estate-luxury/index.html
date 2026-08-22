@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Meridian — Residencia de lujo en venta</title>
+<meta name="description" content="5 recámaras, vista panorámica y acabados de autor. Agenda tu recorrido privado en Casa Meridian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { display: ['Cormorant Garamond','serif'], sans: ['Inter','sans-serif'] },
+        colors: { stone: {50:'#f7f5f1', 200:'#e7e1d6'}, ink:'#14130f', bronze: {400:'#b08d4f', 500:'#9c7a3c', 600:'#7f6330'} }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #f7f5f1; }
+  h1,h2,h3,.display { font-family: 'Cormorant Garamond', serif; }
+  .long-shadow { box-shadow: 0 40px 60px -30px rgba(20,19,15,0.25); }
+  .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px); }
+  .card-outline { border: 1px solid rgba(20,19,15,0.12); }
+</style>
+</head>
+<body class="text-ink antialiased">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const ROOMS = [
+  { name: "Sala principal", size: "62 m²" },
+  { name: "Cocina integral", size: "34 m²" },
+  { name: "Recámara principal", size: "48 m²" },
+  { name: "Recámaras secundarias (4)", size: "28 m² c/u" },
+  { name: "Terraza y alberca", size: "90 m²" },
+  { name: "Estudio", size: "20 m²" },
+];
+
+const AMENITIES = ["Alberca infinita", "Cava de vinos", "Elevador privado", "Domótica integral", "Seguridad 24/7", "Jardín paisajista"];
+
+function GalleryDot({ active, onClick }) {
+  return <button onClick={onClick} className={`h-2 rounded-full transition-all ${active ? "w-6 bg-bronze-500" : "w-2 bg-ink/20"}`}></button>;
+}
+
+function Gallery() {
+  const [i, setI] = useState(0);
+  const scenes = [
+    <svg viewBox="0 0 400 240" className="w-full h-full"><rect width="400" height="240" fill="#efe9dd"/><path d="M40 180 L120 90 L200 180 Z" fill="none" stroke="#14130f" strokeWidth="1.4"/><rect x="60" y="180" width="120" height="40" fill="none" stroke="#14130f" strokeWidth="1.4"/><rect x="230" y="120" width="130" height="100" fill="none" stroke="#9c7a3c" strokeWidth="1.6"/><line x1="230" y1="150" x2="360" y2="150" stroke="#9c7a3c" strokeWidth="1"/></svg>,
+    <svg viewBox="0 0 400 240" className="w-full h-full"><rect width="400" height="240" fill="#efe9dd"/><circle cx="200" cy="110" r="70" fill="none" stroke="#9c7a3c" strokeWidth="1.6"/><path d="M140 180h120" stroke="#14130f" strokeWidth="1.4"/><path d="M160 200h80" stroke="#14130f" strokeWidth="1"/></svg>,
+    <svg viewBox="0 0 400 240" className="w-full h-full"><rect width="400" height="240" fill="#efe9dd"/><rect x="60" y="60" width="280" height="140" rx="6" fill="none" stroke="#14130f" strokeWidth="1.4"/><line x1="60" y1="110" x2="340" y2="110" stroke="#9c7a3c" strokeWidth="1.2"/><line x1="150" y1="60" x2="150" y2="200" stroke="#9c7a3c" strokeWidth="1.2"/></svg>,
+  ];
+  return (
+    <div>
+      <div className="rounded-2xl overflow-hidden card-outline aspect-[4/3] long-shadow">{scenes[i]}</div>
+      <div className="flex justify-center gap-2 mt-4">
+        {scenes.map((_, idx) => <GalleryDot key={idx} active={idx===i} onClick={() => setI(idx)} />)}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <header className="max-w-6xl mx-auto px-6 h-24 flex items-center justify-between">
+        <span className="display text-3xl italic">Casa Meridian</span>
+        <nav className="hidden md:flex items-center gap-10 text-sm tracking-wide text-ink/60">
+          <a href="#detalles" className="hover:text-ink transition">Detalles</a>
+          <a href="#plano" className="hover:text-ink transition">Distribución</a>
+          <a href="#agenda" className="hover:text-ink transition">Contacto</a>
+        </nav>
+        <a href="#agenda" className="press-btn text-sm font-semibold border border-ink px-6 py-2.5 rounded-none hover:bg-ink hover:text-stone-50 transition">Agendar visita</a>
+      </header>
+
+      <section className="max-w-6xl mx-auto px-6 pt-6 pb-20 grid lg:grid-cols-2 gap-14 items-center">
+        <div>
+          <p className="text-bronze-600 tracking-[0.2em] text-xs uppercase mb-5">Lomas de Chapultepec · Exclusiva</p>
+          <h1 className="display text-6xl sm:text-7xl italic leading-[1.05] mb-6">Una residencia<br/>con vista al horizonte.</h1>
+          <p className="text-ink/55 max-w-md mb-8 leading-relaxed">
+            5 recámaras, alberca infinita y acabados de autor en 480 m² construidos, con vista panorámica desde cada nivel.
+          </p>
+          <div className="flex items-center gap-4 sm:gap-8 mb-9 flex-wrap">
+            <div><p className="display text-3xl">$48.5M</p><p className="text-xs text-ink/40 uppercase tracking-wide">MXN</p></div>
+            <div className="h-10 w-px bg-ink/15"></div>
+            <div><p className="display text-3xl">480 m²</p><p className="text-xs text-ink/40 uppercase tracking-wide">Construcción</p></div>
+            <div className="h-10 w-px bg-ink/15"></div>
+            <div><p className="display text-3xl">5 / 6</p><p className="text-xs text-ink/40 uppercase tracking-wide">Rec. / Baños</p></div>
+          </div>
+          <a href="#agenda" className="press-btn long-shadow inline-block bg-ink hover:bg-bronze-600 transition text-stone-50 font-semibold px-8 py-4">Agendar recorrido privado</a>
+        </div>
+        <Gallery />
+      </section>
+
+      <section id="detalles" className="border-y border-ink/10 py-20 px-6">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-bronze-600 tracking-[0.2em] text-xs uppercase mb-4 text-center">Amenidades</p>
+          <h2 className="display text-4xl italic text-center mb-12">Diseñada sin dejar nada al azar</h2>
+          <div className="grid sm:grid-cols-3 gap-x-10 gap-y-6">
+            {AMENITIES.map(a => (
+              <div key={a} className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-bronze-500"></span>
+                <span className="text-sm">{a}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="plano" className="max-w-4xl mx-auto px-6 py-20">
+        <p className="text-bronze-600 tracking-[0.2em] text-xs uppercase mb-4 text-center">Distribución</p>
+        <h2 className="display text-4xl italic text-center mb-12">Espacios y dimensiones</h2>
+        <div className="divide-y divide-ink/10">
+          {ROOMS.map(r => (
+            <div key={r.name} className="flex justify-between py-4">
+              <span className="font-medium">{r.name}</span>
+              <span className="text-ink/45 text-sm">{r.size}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="agenda" className="bg-ink text-stone-50 py-24 px-6">
+        <div className="max-w-2xl mx-auto text-center">
+          <p className="text-bronze-400 tracking-[0.2em] text-xs uppercase mb-4">Agenda tu visita</p>
+          <h2 className="display text-4xl sm:text-5xl italic mb-8">Ven a conocerla en persona.</h2>
+          <form className="grid sm:grid-cols-2 gap-4 text-left" onsubmit="event.preventDefault(); alert('Solo demo — conecta este formulario a tu CRM.');">
+            <input required placeholder="Nombre completo" className="border border-stone-50/20 bg-transparent rounded-none px-4 py-3 text-sm focus:outline-none focus:border-bronze-400 sm:col-span-2" />
+            <input required type="tel" placeholder="Teléfono" className="border border-stone-50/20 bg-transparent rounded-none px-4 py-3 text-sm focus:outline-none focus:border-bronze-400" />
+            <input required type="email" placeholder="Correo electrónico" className="border border-stone-50/20 bg-transparent rounded-none px-4 py-3 text-sm focus:outline-none focus:border-bronze-400" />
+            <button className="press-btn sm:col-span-2 bg-bronze-500 hover:bg-bronze-600 transition font-semibold py-3.5 mt-2">Solicitar recorrido privado</button>
+          </form>
+        </div>
+      </section>
+
+      <footer className="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink/40">
+        <span className="display text-xl italic">Casa Meridian</span>
+        <p>© 2026 Meridian Realty.</p>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

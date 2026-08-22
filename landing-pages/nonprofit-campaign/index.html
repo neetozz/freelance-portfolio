@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reforesta — Un árbol a la vez</title>
+<meta name="description" content="Reforesta reconecta bosques degradados en México. Cada árbol plantado se registra en vivo. Únete a la campaña.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { display: ['Outfit','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: { moss: {50:'#eef2ea', 100:'#dde6d3'}, ink:'#1c2418', forest: {500:'#2f5233',600:'#25401f'}, sun: {400:'#e8b339',500:'#d99f22'} }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #eef2ea; }
+  .display { font-family: 'Outfit', sans-serif; }
+  .soft-shadow { box-shadow: 0 16px 36px -16px rgba(47,82,51,0.25); }
+  .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px); }
+  .card-outline { border: 1.5px solid rgba(28,36,24,0.1); }
+</style>
+</head>
+<body class="text-ink antialiased">
+<div id="root"></div>
+
+<!--
+  DATA LAYER — Firebase Firestore en tiempo real.
+  Colecciones: "reforesta_meta" (doc "counter" con el total) y "reforesta_pledges" (feed).
+  Cualquier persona que abra esta página ve los mismos datos, sincronizados al instante.
+-->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, updateDoc, increment,
+    collection, addDoc, query, orderBy, limit, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCPoSqAmNg7fGYG8574AoRA5LrCrC69hzE",
+    authDomain: "portafolio-freelance.firebaseapp.com",
+    projectId: "portafolio-freelance",
+    storageBucket: "portafolio-freelance.firebasestorage.app",
+    messagingSenderId: "433192481544",
+    appId: "1:433192481544:web:1d5ee3fa77ede953f872bd",
+    measurementId: "G-7MECJ65R05"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const counterRef = doc(db, "reforesta_meta", "counter");
+  const pledgesCol = collection(db, "reforesta_pledges");
+
+  const SEED_TOTAL = 1284;
+  const SEED_FEED = [
+    { name: "Camila R.", trees: 5, ts: Date.now() - 1000*60*40 },
+    { name: "Vivero Los Pinos", trees: 40, ts: Date.now() - 1000*60*120 },
+    { name: "Diego M.", trees: 2, ts: Date.now() - 1000*60*200 },
+  ];
+
+  (async function ensureSeed() {
+    const snap = await getDoc(counterRef);
+    if (!snap.exists()) {
+      await setDoc(counterRef, { total: SEED_TOTAL });
+      for (const p of SEED_FEED) await addDoc(pledgesCol, p);
+    }
+  })();
+
+  window.ReforestaDB = {
+    subscribe(cb) {
+      let total = 0, feed = [];
+      const emit = () => cb({ total, feed });
+      const unsub1 = onSnapshot(counterRef, (snap) => { total = snap.exists() ? snap.data().total : 0; emit(); });
+      const q = query(pledgesCol, orderBy("ts", "desc"), limit(8));
+      const unsub2 = onSnapshot(q, (qs) => { feed = qs.docs.map(d => d.data()); emit(); });
+      return () => { unsub1(); unsub2(); };
+    },
+    async pledge(name, trees) {
+      try {
+        await updateDoc(counterRef, { total: increment(trees) });
+      } catch (e) {
+        await setDoc(counterRef, { total: trees });
+      }
+      await addDoc(pledgesCol, { name, trees, ts: Date.now() });
+    }
+  };
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+function timeAgo(ts) {
+  const mins = Math.max(1, Math.round((Date.now() - ts) / 60000));
+  if (mins < 60) return `hace ${mins} min`;
+  const hrs = Math.round(mins / 60);
+  return `hace ${hrs} h`;
+}
+
+function TreeIcon({ className }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} fill="none">
+      <path d="M20 4c-7 0-11 6-11 12c0 3 1 5 3 7c-6 2-10 7-11 13h38c-1-6-5-11-11-13c2-2 3-4 3-7c0-6-4-12-11-12z" stroke="#2f5233" strokeWidth="1.6"/>
+      <path d="M20 36V24" stroke="#25401f" strokeWidth="2" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function PledgeForm({ onPledge }) {
+  const [name, setName] = useState("");
+  const [trees, setTrees] = useState(5);
+
+  function submit(e) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    onPledge(name.trim(), trees);
+    setName("");
+  }
+
+  return (
+    <form onSubmit={submit} className="bg-white rounded-2xl card-outline p-6 soft-shadow">
+      <p className="font-semibold mb-4">Planta tu árbol</p>
+      <input required value={name} onChange={e => setName(e.target.value)} placeholder="Tu nombre"
+        className="w-full border border-ink/12 rounded-lg px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-forest-500/30" />
+      <div className="flex items-center gap-3 mb-4">
+        {[1,5,10,25].map(n => (
+          <button type="button" key={n} onClick={() => setTrees(n)}
+            className={`flex-1 text-sm font-semibold py-2 rounded-lg transition ${trees===n ? "bg-forest-500 text-white" : "bg-moss-100 text-ink/60"}`}>{n}</button>
+        ))}
+      </div>
+      <button className="press-btn w-full bg-sun-400 hover:bg-sun-500 transition text-ink font-bold py-3 rounded-lg">Plantar {trees} árbol{trees>1?"es":""}</button>
+    </form>
+  );
+}
+
+function App() {
+  const [state, setState] = useState({ total: 0, feed: [] });
+
+  useEffect(() => window.ReforestaDB.subscribe(setState), []);
+
+  return (
+    <div>
+      <header className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="flex items-center gap-2 display font-bold text-lg">
+          <TreeIcon className="h-6 w-6" /> Reforesta
+        </div>
+        <nav className="hidden md:flex items-center gap-8 text-sm text-ink/60">
+          <a href="#impacto" className="hover:text-ink transition">Impacto</a>
+          <a href="#feed" className="hover:text-ink transition">Comunidad</a>
+        </nav>
+        <a href="#plantar" className="press-btn text-sm font-bold bg-forest-500 text-white px-5 py-2.5 rounded-full">Plantar un árbol</a>
+      </header>
+
+      <section className="max-w-5xl mx-auto px-6 pt-10 pb-20 text-center">
+        <p className="text-forest-600 font-bold text-sm tracking-widest uppercase mb-5">Reforestación comunitaria · Michoacán</p>
+        <h1 className="display text-4xl sm:text-6xl font-bold leading-[1.1] mb-6">
+          Estamos regresando el bosque,<br/>un árbol a la vez.
+        </h1>
+        <p className="text-ink/55 text-lg max-w-xl mx-auto mb-10">
+          Cada donación planta árboles nativos reales en zonas degradadas. El contador de abajo se actualiza en vivo con cada persona que se une.
+        </p>
+        <div className="inline-flex flex-col items-center bg-white rounded-3xl card-outline soft-shadow px-14 py-10 mb-4">
+          <p className="display text-6xl sm:text-7xl font-extrabold text-forest-500">{state.total.toLocaleString()}</p>
+          <p className="text-ink/50 mt-2">árboles plantados hasta ahora</p>
+        </div>
+      </section>
+
+      <section id="plantar" className="max-w-5xl mx-auto px-6 pb-24 grid md:grid-cols-2 gap-10 items-start">
+        <div>
+          <p className="text-forest-600 font-bold text-sm tracking-widest uppercase mb-4">Únete</p>
+          <h2 className="display text-3xl font-bold mb-4">Cada árbol cuenta, literalmente.</h2>
+          <p className="text-ink/55 mb-6 leading-relaxed">
+            $50 MXN planta un árbol nativo y financia su cuidado durante el primer año. Tu nombre aparece al instante en el muro de la comunidad.
+          </p>
+          <div id="impacto" className="grid grid-cols-3 gap-4">
+            <div><p className="display text-2xl font-bold">12</p><p className="text-xs text-ink/45">Hectáreas</p></div>
+            <div><p className="display text-2xl font-bold">340+</p><p className="text-xs text-ink/45">Voluntarios</p></div>
+            <div><p className="display text-2xl font-bold">89%</p><p className="text-xs text-ink/45">Supervivencia</p></div>
+          </div>
+        </div>
+        <PledgeForm onPledge={(name, trees) => window.ReforestaDB.pledge(name, trees)} />
+      </section>
+
+      <section id="feed" className="bg-forest-500/5 py-20 px-6">
+        <div className="max-w-2xl mx-auto">
+          <p className="text-forest-600 font-bold text-sm tracking-widest uppercase mb-2 text-center">En vivo</p>
+          <h2 className="display text-3xl font-bold text-center mb-10">Últimas personas en unirse</h2>
+          <div className="space-y-3">
+            {state.feed.map((f, i) => (
+              <div key={f.ts+i} className="bg-white rounded-xl card-outline p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <TreeIcon className="h-6 w-6 flex-shrink-0" />
+                  <p className="text-sm"><span className="font-semibold">{f.name}</span> plantó <span className="font-semibold text-forest-600">{f.trees} árbol{f.trees>1?"es":""}</span></p>
+                </div>
+                <span className="text-xs text-ink/35 flex-shrink-0">{timeAgo(f.ts)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink/40">
+        <span className="display font-bold">Reforesta A.C.</span>
+        <p>© 2026 Reforesta.</p>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

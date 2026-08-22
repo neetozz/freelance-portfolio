@@ -26,8 +26,10 @@
   .soft-shadow { box-shadow: 0 16px 36px -14px rgba(200,234,63,0.18); }
   .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px); }
   .card-outline { border: 1.5px solid rgba(250,248,242,0.12); }
-  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
+  .bento { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  .bento > * { min-width: 0; }
   @media (min-width: 1024px) {
+    .bento { grid-template-columns: repeat(6, 1fr); }
     .bento-hero { grid-column: span 4; grid-row: span 2; }
     .bento-ticket { grid-column: span 2; grid-row: span 2; }
     .bento-stat { grid-column: span 2; }
@@ -80,15 +82,15 @@
 <section id="speakers" class="max-w-6xl mx-auto px-6 pt-16">
   <p class="text-lime-400 font-semibold text-sm tracking-widest uppercase mb-6">Speakers</p>
   <div class="bento">
-    <div class="rounded-2xl card-outline p-6 text-center lg:col-span-1 col-span-3">
+    <div class="rounded-2xl card-outline p-6 text-center lg:col-span-1">
       <div class="h-14 w-14 rounded-full bg-lime-400/10 border border-lime-400/30 flex items-center justify-center mx-auto mb-3 display text-lime-300">JL</div>
       <h3 class="font-semibold text-sm">Jordan Lee</h3><p class="text-paper/40 text-xs">CEO, Northwind</p>
     </div>
-    <div class="rounded-2xl card-outline p-6 text-center lg:col-span-1 col-span-3">
+    <div class="rounded-2xl card-outline p-6 text-center lg:col-span-1">
       <div class="h-14 w-14 rounded-full bg-lime-400/10 border border-lime-400/30 flex items-center justify-center mx-auto mb-3 display text-lime-300">AC</div>
       <h3 class="font-semibold text-sm">Amara Chen</h3><p class="text-paper/40 text-xs">VP Growth, Kestrel</p>
     </div>
-    <div class="rounded-2xl card-outline p-6 text-center lg:col-span-1 col-span-3">
+    <div class="rounded-2xl card-outline p-6 text-center lg:col-span-1">
       <div class="h-14 w-14 rounded-full bg-lime-400/10 border border-lime-400/30 flex items-center justify-center mx-auto mb-3 display text-lime-300">MW</div>
       <h3 class="font-semibold text-sm">Marcus Webb</h3><p class="text-paper/40 text-xs">Founder, Orbital</p>
     </div>
@@ -100,7 +102,7 @@
         <div class="flex gap-4"><span class="display text-lime-400 text-sm w-12 flex-shrink-0">Día 2</span><p class="text-paper/60 text-sm">Talleres y horas de oficina 1:1 con founders.</p></div>
       </div>
     </div>
-    <div class="rounded-3xl card-outline p-7 col-span-3 lg:col-span-1">
+    <div class="rounded-3xl card-outline p-7 lg:col-span-1">
       <div class="h-14 w-14 rounded-full bg-lime-400/10 border border-lime-400/30 flex items-center justify-center mb-3 display text-lime-300">SR</div>
       <h3 class="font-semibold text-sm">Sofía Ramírez</h3><p class="text-paper/40 text-xs mb-4">Head of Product, Lumen</p>
       <p class="text-paper/35 text-xs">+ 38 speakers más se anuncian cada semana</p>

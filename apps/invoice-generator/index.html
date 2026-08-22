@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickInvoice — Facturas y cotizaciones en minutos</title>
+<meta name="description" content="Genera facturas y cotizaciones profesionales con vista previa en vivo, listas para imprimir o guardar como PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;0,700;1,500&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { display: ['Newsreader','serif'], mono: ['Space Mono','monospace'], sans: ['Inter','sans-serif'] },
+    colors: { paper: '#f5f4f1', navy: {900:'#1b2a4a', 700:'#2c3f66'}, gold: {500:'#c9a227',600:'#a9861d'} } } } }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #f5f4f1; }
+  .display { font-family: 'Newsreader', serif; }
+  .mono { font-family: 'Space Mono', monospace; }
+  .paper-shadow { box-shadow: 0 30px 60px -25px rgba(27,42,74,0.35), 0 4px 12px -4px rgba(27,42,74,0.12); }
+  .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px); }
+  input, textarea { font-family: 'Inter', sans-serif; }
+  @media print {
+    body * { visibility: hidden; }
+    #invoice-sheet, #invoice-sheet * { visibility: visible; }
+    #invoice-sheet { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="text-navy-900 antialiased">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+const STORAGE_KEY = "quickinvoice.draft.v1";
+
+function loadDraft() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return {
+    from: "Tu Nombre / Tu Negocio",
+    fromDetail: "hola@tunegocio.com · +52 55 1234 5678",
+    to: "Cliente S.A. de C.V.",
+    toDetail: "contacto@cliente.com",
+    number: "INV-0042",
+    date: new Date().toISOString().slice(0,10),
+    taxRate: 16,
+    notes: "Pago a 15 días. Transferencia a cuenta CLABE 000000000000000000.",
+    items: [
+      { id: crypto.randomUUID(), desc: "Diseño y desarrollo de landing page", qty: 1, price: 350 },
+      { id: crypto.randomUUID(), desc: "Formulario de contacto integrado", qty: 1, price: 80 },
+    ],
+  };
+}
+function fmt(n) { return n.toLocaleString("es-MX", { style: "currency", currency: "MXN" }); }
+
+function Field({ label, ...props }) {
+  return (
+    <label className="block">
+      <span className="text-xs font-semibold text-navy-900/50 uppercase tracking-wide">{label}</span>
+      <input {...props} className="w-full mt-1 border border-navy-900/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/40 bg-white" />
+    </label>
+  );
+}
+
+function ItemRow({ item, onChange, onRemove }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_60px_90px_28px] gap-2 items-center">
+      <input value={item.desc} onChange={e => onChange({ ...item, desc: e.target.value })} placeholder="Descripción"
+        className="min-w-0 border border-navy-900/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/40 bg-white" />
+      <input type="number" min="0" value={item.qty} onChange={e => onChange({ ...item, qty: parseFloat(e.target.value)||0 })}
+        className="border border-navy-900/15 rounded-lg px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-gold-500/40 bg-white" />
+      <input type="number" min="0" value={item.price} onChange={e => onChange({ ...item, price: parseFloat(e.target.value)||0 })}
+        className="border border-navy-900/15 rounded-lg px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-gold-500/40 bg-white" />
+      <button onClick={onRemove} className="text-navy-900/30 hover:text-red-500 text-sm">✕</button>
+    </div>
+  );
+}
+
+function App() {
+  const [draft, setDraft] = useState(loadDraft);
+  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)), [draft]);
+
+  function set(field, value) { setDraft(d => ({ ...d, [field]: value })); }
+  function updateItem(id, next) { setDraft(d => ({ ...d, items: d.items.map(it => it.id === id ? next : it) })); }
+  function removeItem(id) { setDraft(d => ({ ...d, items: d.items.filter(it => it.id !== id) })); }
+  function addItem() { setDraft(d => ({ ...d, items: [...d.items, { id: crypto.randomUUID(), desc: "", qty: 1, price: 0 }] })); }
+
+  const subtotal = draft.items.reduce((s,it) => s + it.qty * it.price, 0);
+  const tax = subtotal * (draft.taxRate/100);
+  const total = subtotal + tax;
+
+  return (
+    <div className="min-h-screen">
+      <header className="no-print max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="flex items-center gap-2 display text-2xl font-semibold">
+          <span className="h-7 w-7 rounded bg-navy-900 text-white flex items-center justify-center mono text-xs">Q</span>
+          QuickInvoice
+        </div>
+        <button onClick={() => window.print()} className="press-btn bg-navy-900 hover:bg-navy-700 transition text-white font-semibold px-5 py-2.5 rounded-full text-sm">Imprimir / Guardar PDF</button>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 pb-20 grid lg:grid-cols-[1fr_1.1fr] gap-8 items-start">
+
+        {/* FORM */}
+        <div className="no-print space-y-5 min-w-0">
+          <div className="bg-white rounded-2xl border border-navy-900/10 p-5 grid sm:grid-cols-2 gap-3">
+            <Field label="De (tú)" value={draft.from} onChange={e => set("from", e.target.value)} />
+            <Field label="Contacto" value={draft.fromDetail} onChange={e => set("fromDetail", e.target.value)} />
+            <Field label="Para (cliente)" value={draft.to} onChange={e => set("to", e.target.value)} />
+            <Field label="Contacto del cliente" value={draft.toDetail} onChange={e => set("toDetail", e.target.value)} />
+            <Field label="No. de factura" value={draft.number} onChange={e => set("number", e.target.value)} />
+            <Field label="Fecha" type="date" value={draft.date} onChange={e => set("date", e.target.value)} />
+          </div>
+
+          <div className="bg-white rounded-2xl border border-navy-900/10 p-5">
+            <p className="text-xs font-semibold text-navy-900/50 uppercase tracking-wide mb-3">Conceptos</p>
+            <div className="space-y-2 mb-3">
+              {draft.items.map(it => <ItemRow key={it.id} item={it} onChange={(n) => updateItem(it.id, n)} onRemove={() => removeItem(it.id)} />)}
+            </div>
+            <button onClick={addItem} className="text-sm font-semibold text-gold-600 hover:text-gold-500">+ Agregar concepto</button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-navy-900/10 p-5 grid sm:grid-cols-2 gap-3">
+            <Field label="Impuesto (%)" type="number" value={draft.taxRate} onChange={e => set("taxRate", parseFloat(e.target.value)||0)} />
+            <label className="block sm:col-span-2">
+              <span className="text-xs font-semibold text-navy-900/50 uppercase tracking-wide">Notas</span>
+              <textarea value={draft.notes} onChange={e => set("notes", e.target.value)} rows="2"
+                className="w-full mt-1 border border-navy-900/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/40 bg-white"></textarea>
+            </label>
+          </div>
+        </div>
+
+        {/* PREVIEW */}
+        <div id="invoice-sheet" className="bg-white paper-shadow rounded-sm p-10 sm:p-12 min-w-0">
+          <div className="flex justify-between items-start mb-10">
+            <div>
+              <p className="display text-3xl font-semibold text-navy-900">{draft.from}</p>
+              <p className="text-navy-900/50 text-sm mt-1">{draft.fromDetail}</p>
+            </div>
+            <div className="text-right">
+              <p className="display italic text-xl text-gold-600">Factura</p>
+              <p className="mono text-sm text-navy-900/60 mt-1">{draft.number}</p>
+              <p className="text-navy-900/40 text-xs mt-1">{draft.date}</p>
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <p className="text-xs font-semibold text-navy-900/40 uppercase tracking-wide mb-1">Facturar a</p>
+            <p className="font-semibold">{draft.to}</p>
+            <p className="text-navy-900/50 text-sm">{draft.toDetail}</p>
+          </div>
+
+          <div className="overflow-x-auto mb-8">
+          <table className="w-full min-w-[420px]">
+            <thead>
+              <tr className="border-b-2 border-navy-900/10 text-xs uppercase tracking-wide text-navy-900/40">
+                <th className="text-left py-2 font-semibold">Concepto</th>
+                <th className="text-center py-2 font-semibold w-16">Cant.</th>
+                <th className="text-right py-2 font-semibold w-24">Precio</th>
+                <th className="text-right py-2 font-semibold w-28">Importe</th>
+              </tr>
+            </thead>
+            <tbody>
+              {draft.items.map(it => (
+                <tr key={it.id} className="border-b border-navy-900/5">
+                  <td className="py-3 text-sm">{it.desc || "—"}</td>
+                  <td className="py-3 text-sm text-center mono">{it.qty}</td>
+                  <td className="py-3 text-sm text-right mono">{fmt(it.price)}</td>
+                  <td className="py-3 text-sm text-right mono font-semibold">{fmt(it.qty*it.price)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+
+          <div className="flex justify-end mb-10">
+            <div className="w-56 space-y-2">
+              <div className="flex justify-between text-sm text-navy-900/60"><span>Subtotal</span><span className="mono">{fmt(subtotal)}</span></div>
+              <div className="flex justify-between text-sm text-navy-900/60"><span>Impuesto ({draft.taxRate}%)</span><span className="mono">{fmt(tax)}</span></div>
+              <div className="flex justify-between text-lg font-semibold text-navy-900 border-t border-navy-900/15 pt-2"><span>Total</span><span className="mono">{fmt(total)}</span></div>
+            </div>
+          </div>
+
+          {draft.notes && <p className="text-navy-900/45 text-xs border-t border-navy-900/10 pt-4">{draft.notes}</p>}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

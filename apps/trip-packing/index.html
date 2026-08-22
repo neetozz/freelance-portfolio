@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PackReady — Tu lista de empaque</title>
+<meta name="description" content="Organiza tu equipaje por categorías y mira tu maleta 'llenarse' conforme empacas. Nunca más olvides el cargador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { display: ['Righteous','sans-serif'], sans: ['Inter','sans-serif'] },
+    colors: { cream: '#faf3e6', ink: '#2b2420', teal: {500:'#2a6f77',600:'#215a61'}, coral: {400:'#ee8a63',500:'#e8734a'}, mustard: {400:'#e8b64a'} } } } }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #faf3e6; }
+  .display { font-family: 'Righteous', sans-serif; }
+  .soft-shadow { box-shadow: 0 14px 30px -14px rgba(42,111,119,0.3), 0 2px 8px -2px rgba(43,36,32,0.08); }
+  .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px); }
+  .card-outline { border: 2px solid rgba(43,36,32,0.1); }
+</style>
+</head>
+<body class="text-ink antialiased">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo } = React;
+
+const STORAGE_KEY = "packready.trip.v1";
+
+function loadTrip() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return {
+    destination: "Oaxaca",
+    date: "2026-09-12",
+    categories: [
+      { id: "ropa", name: "Ropa", color: "#e8734a", items: [
+        { id: crypto.randomUUID(), text: "3 playeras", done: true },
+        { id: crypto.randomUUID(), text: "2 pantalones", done: true },
+        { id: crypto.randomUUID(), text: "Traje de baño", done: false },
+        { id: crypto.randomUUID(), text: "Chamarra ligera", done: false },
+      ]},
+      { id: "elec", name: "Electrónicos", color: "#2a6f77", items: [
+        { id: crypto.randomUUID(), text: "Cargador de celular", done: true },
+        { id: crypto.randomUUID(), text: "Audífonos", done: false },
+        { id: crypto.randomUUID(), text: "Power bank", done: false },
+      ]},
+      { id: "doc", name: "Documentos", color: "#e8b64a", items: [
+        { id: crypto.randomUUID(), text: "INE / Pasaporte", done: true },
+        { id: crypto.randomUUID(), text: "Reservación de hotel", done: false },
+      ]},
+      { id: "hig", name: "Higiene", color: "#8a9b6e", items: [
+        { id: crypto.randomUUID(), text: "Cepillo de dientes", done: false },
+        { id: crypto.randomUUID(), text: "Protector solar", done: false },
+      ]},
+    ],
+  };
+}
+
+function SuitcaseIllustration({ pct }) {
+  const fillHeight = 70 * (pct/100);
+  return (
+    <svg viewBox="0 0 140 120" className="w-32 h-28 mx-auto">
+      <rect x="55" y="8" width="30" height="16" rx="4" fill="none" stroke="#2b2420" strokeWidth="3"/>
+      <rect x="10" y="24" width="120" height="86" rx="10" fill="#fff" stroke="#2b2420" strokeWidth="3"/>
+      <clipPath id="clip"><rect x="14" y="28" width="112" height="78" rx="7"/></clipPath>
+      <g clipPath="url(#clip)">
+        <rect x="14" y={106-fillHeight} width="112" height={fillHeight} fill="#2a6f77" opacity="0.85"/>
+        <rect x="14" y={106-fillHeight} width="112" height="4" fill="#e8b64a"/>
+      </g>
+      <line x1="70" y1="24" x2="70" y2="110" stroke="#2b2420" strokeWidth="2" opacity="0.5"/>
+      <rect x="55" y="60" width="30" height="10" rx="3" fill="#e8734a"/>
+    </svg>
+  );
+}
+
+function Item({ item, color, onToggle, onRemove }) {
+  return (
+    <div className="flex items-center gap-3 py-2 group">
+      <button onClick={onToggle} className={`h-6 w-6 rounded-md flex items-center justify-center flex-shrink-0 border-2 transition press-btn ${item.done ? "text-white" : "border-ink/20"}`}
+        style={item.done ? { background: color, borderColor: color } : {}}>
+        {item.done && <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+      </button>
+      <span className={`flex-1 text-sm ${item.done ? "line-through text-ink/35" : ""}`}>{item.text}</span>
+      <button onClick={onRemove} className="opacity-0 group-hover:opacity-100 transition text-ink/25 hover:text-coral-500 text-xs">✕</button>
+    </div>
+  );
+}
+
+function CategoryCard({ cat, onToggleItem, onRemoveItem, onAddItem }) {
+  const [newItem, setNewItem] = useState("");
+  const total = cat.items.length;
+  const done = cat.items.filter(i => i.done).length;
+
+  function submit(e) {
+    e.preventDefault();
+    if (!newItem.trim()) return;
+    onAddItem(cat.id, newItem.trim());
+    setNewItem("");
+  }
+
+  return (
+    <div className="bg-white rounded-2xl card-outline soft-shadow p-5">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-full" style={{background: cat.color}}></span>
+          <h3 className="font-bold">{cat.name}</h3>
+        </div>
+        <span className="text-xs text-ink/40 font-semibold">{done}/{total}</span>
+      </div>
+      <div className="divide-y divide-ink/5">
+        {cat.items.map(it => (
+          <Item key={it.id} item={it} color={cat.color} onToggle={() => onToggleItem(cat.id, it.id)} onRemove={() => onRemoveItem(cat.id, it.id)} />
+        ))}
+      </div>
+      <form onSubmit={submit} className="mt-3 flex gap-2">
+        <input value={newItem} onChange={e => setNewItem(e.target.value)} placeholder="Agregar cosa..."
+          className="flex-1 text-sm border border-ink/12 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+        <button className="press-btn bg-ink text-white text-sm font-semibold px-3 rounded-lg">+</button>
+      </form>
+    </div>
+  );
+}
+
+function App() {
+  const [trip, setTrip] = useState(loadTrip);
+  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(trip)), [trip]);
+
+  const { total, done, pct } = useMemo(() => {
+    const all = trip.categories.flatMap(c => c.items);
+    const done = all.filter(i => i.done).length;
+    return { total: all.length, done, pct: all.length ? Math.round((done/all.length)*100) : 0 };
+  }, [trip]);
+
+  function toggleItem(catId, itemId) {
+    setTrip(t => ({ ...t, categories: t.categories.map(c => c.id !== catId ? c : { ...c, items: c.items.map(i => i.id === itemId ? { ...i, done: !i.done } : i) }) }));
+  }
+  function removeItem(catId, itemId) {
+    setTrip(t => ({ ...t, categories: t.categories.map(c => c.id !== catId ? c : { ...c, items: c.items.filter(i => i.id !== itemId) }) }));
+  }
+  function addItem(catId, text) {
+    setTrip(t => ({ ...t, categories: t.categories.map(c => c.id !== catId ? c : { ...c, items: [...c.items, { id: crypto.randomUUID(), text, done: false }] }) }));
+  }
+
+  return (
+    <div className="min-h-screen">
+      <header className="max-w-4xl mx-auto px-6 pt-10 pb-6 text-center">
+        <h1 className="display text-3xl sm:text-4xl text-teal-600 mb-2">PackReady</h1>
+        <p className="text-ink/50 text-sm">Viaje a <span className="font-semibold text-ink">{trip.destination}</span> · {trip.date}</p>
+      </header>
+
+      <section className="max-w-4xl mx-auto px-6 pb-8 text-center">
+        <SuitcaseIllustration pct={pct} />
+        <p className="display text-2xl text-coral-500 mt-2">{pct}%</p>
+        <p className="text-ink/45 text-sm">{pct === 100 ? "¡Listo para viajar! 🎉" : `${done} de ${total} cosas empacadas`}</p>
+      </section>
+
+      <main className="max-w-4xl mx-auto px-6 pb-16 grid sm:grid-cols-2 gap-5">
+        {trip.categories.map(cat => (
+          <CategoryCard key={cat.id} cat={cat} onToggleItem={toggleItem} onRemoveItem={removeItem} onAddItem={addItem} />
+        ))}
+      </main>
+
+      <footer className="max-w-4xl mx-auto px-6 pb-10 text-center text-xs text-ink/35">
+        Tu lista se guarda en este navegador — abre el link antes de tu próximo viaje.
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

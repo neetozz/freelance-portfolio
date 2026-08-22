@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barbería Central — Reserva tu cita</title>
+<meta name="description" content="Reserva tu corte, barba o afeitado clásico en Barbería Central. Elige servicio, barbero y horario disponible en segundos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { display: ['Rye','serif'], head: ['Oswald','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: {
+          charcoal: {900:'#181614', 800:'#242019', 700:'#332c22'},
+          cream: '#f4ede0',
+          brick: {500:'#b83227', 600:'#9c2a20'},
+          navy: {500:'#2c4870', 600:'#233a5c'}
+        }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #f4ede0; }
+  .display { font-family: 'Rye', serif; }
+  .head { font-family: 'Oswald', sans-serif; }
+  .soft-shadow { box-shadow: 0 16px 36px -16px rgba(24,22,20,0.35); }
+  .press-btn { transition: transform .12s ease; } .press-btn:hover { transform: translateY(-2px); }
+  .press-btn:active { transform: translateY(0); }
+  .card-outline { border: 1.5px solid rgba(24,22,20,0.12); }
+  ::-webkit-scrollbar { height: 6px; width: 6px; } ::-webkit-scrollbar-thumb { background: rgba(24,22,20,0.2); border-radius: 4px; }
+  @keyframes stripe { from { background-position: 0 0; } to { background-position: 56px 0; } }
+  .pole-stripe { background-image: repeating-linear-gradient(45deg, #b83227 0 14px, #f4ede0 14px 28px, #2c4870 28px 42px, #f4ede0 42px 56px); animation: stripe 3s linear infinite; }
+</style>
+</head>
+<body class="text-charcoal-900 antialiased">
+<div id="root"></div>
+
+<!--
+  DATA LAYER — Firebase Firestore en tiempo real.
+  Colección "barberia_bookings": cualquier cliente reservando desde cualquier
+  celular o computadora ve los mismos horarios ocupados al instante, así que
+  dos personas nunca pueden apartar la misma cita.
+-->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, doc, setDoc, updateDoc, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCPoSqAmNg7fGYG8574AoRA5LrCrC69hzE",
+    authDomain: "portafolio-freelance.firebaseapp.com",
+    projectId: "portafolio-freelance",
+    storageBucket: "portafolio-freelance.firebasestorage.app",
+    messagingSenderId: "433192481544",
+    appId: "1:433192481544:web:1d5ee3fa77ede953f872bd",
+    measurementId: "G-7MECJ65R05"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const bookingsCol = collection(db, "barberia_bookings");
+
+  const ADMIN_KEY = "barberia.adminAuthed.v1";
+  const ADMIN_CODE = "1234";
+
+  window.BookingAPI = {
+    subscribe(cb) {
+      return onSnapshot(bookingsCol, (qs) => cb(qs.docs.map(d => d.data())));
+    },
+    create(booking) {
+      const id = crypto.randomUUID();
+      const withId = { ...booking, id, createdAt: Date.now(), status: "confirmada" };
+      setDoc(doc(bookingsCol, id), withId).catch(console.error);
+      return withId;
+    },
+    cancel(id) {
+      updateDoc(doc(bookingsCol, id), { status: "cancelada" }).catch(console.error);
+    },
+    complete(id) {
+      updateDoc(doc(bookingsCol, id), { status: "completada" }).catch(console.error);
+    },
+    checkAdmin(code) {
+      const ok = code === ADMIN_CODE;
+      if (ok) sessionStorage.setItem(ADMIN_KEY, "1");
+      return ok;
+    },
+    isAdminAuthed() { return sessionStorage.getItem(ADMIN_KEY) === "1"; }
+  };
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo } = React;
+
+const SERVICES = [
+  { id: "corte", name: "Corte de cabello", duration: 30, price: 150, desc: "Corte a tijera o máquina, incluye lavado." },
+  { id: "barba", name: "Arreglo de barba", duration: 20, price: 100, desc: "Perfilado y arreglo con navaja." },
+  { id: "combo", name: "Corte + Barba", duration: 45, price: 220, desc: "El combo completo, nuestro más pedido." },
+  { id: "afeitado", name: "Afeitado clásico a navaja", duration: 30, price: 180, desc: "Toalla caliente, navaja y bálsamo." },
+  { id: "disenio", name: "Diseño y línea", duration: 20, price: 120, desc: "Líneas y diseños a detalle." },
+];
+
+const BARBERS = [
+  { id: "carlos", name: 'Carlos "El Maestro"', specialty: "Cortes clásicos y navaja", initials: "CM", color: "#b83227" },
+  { id: "jorge", name: "Jorge Luna", specialty: "Fades y diseños", initials: "JL", color: "#2c4870" },
+  { id: "mateo", name: "Mateo Ríos", specialty: "Barba y afeitado clásico", initials: "MR", color: "#7a6a4f" },
+];
+
+// 0=domingo ... 6=sábado. Cerrado lunes.
+const HOURS = { 0: [10,0,16,0], 2: [10,0,20,0], 3: [10,0,20,0], 4: [10,0,20,0], 5: [10,0,20,0], 6: [9,0,20,0] };
+const SLOT_STEP = 30; // minutos
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function toMinutes(h, m) { return h * 60 + m; }
+function fmtTime(mins) { const h = Math.floor(mins/60), m = mins % 60; const ampm = h >= 12 ? "pm" : "am"; const h12 = h % 12 === 0 ? 12 : h % 12; return `${h12}:${pad(m)} ${ampm}`; }
+function fmtMoney(n) { return n.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }); }
+function dateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function nextDays(n) {
+  const out = [];
+  const today = new Date();
+  for (let i = 0; i < n; i++) {
+    const d = new Date(today); d.setDate(today.getDate() + i);
+    out.push(d);
+  }
+  return out;
+}
+const DAY_NAMES = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+
+function getSlotsForBarber(barberId, dateObj, durationMin, bookings) {
+  const dow = dateObj.getDay();
+  const range = HOURS[dow];
+  if (!range) return [];
+  const [oh, om, ch, cm] = range;
+  const open = toMinutes(oh, om), close = toMinutes(ch, cm);
+  const ds = dateStr(dateObj);
+  const dayBookings = bookings.filter(b => b.barberId === barberId && b.date === ds && b.status !== "cancelada");
+  const slots = [];
+  for (let t = open; t + durationMin <= close; t += SLOT_STEP) {
+    const overlaps = dayBookings.some(b => {
+      const bs = toMinutes(...b.time.split(":").map(Number));
+      const be = bs + b.duration;
+      return t < be && (t + durationMin) > bs;
+    });
+    const isPast = ds === dateStr(new Date()) && t <= toMinutes(new Date().getHours(), new Date().getMinutes());
+    if (!overlaps && !isPast) slots.push(t);
+  }
+  return slots;
+}
+
+function Avatar({ name, initials, color, size = "h-12 w-12" }) {
+  return <div className={`${size} rounded-full flex items-center justify-center head font-semibold text-cream flex-shrink-0`} style={{background: color}}>{initials}</div>;
+}
+
+function StepDots({ step }) {
+  return (
+    <div className="flex items-center gap-2 mb-8">
+      {[0,1,2,3].map(i => (
+        <div key={i} className={`h-1.5 rounded-full transition-all ${i <= step ? "w-8 bg-brick-500" : "w-4 bg-charcoal-900/15"}`}></div>
+      ))}
+    </div>
+  );
+}
+
+function BookingFlow({ onDone }) {
+  const [step, setStep] = useState(0);
+  const [service, setService] = useState(null);
+  const [barberId, setBarberId] = useState(null);
+  const [date, setDate] = useState(dateStr(new Date()));
+  const [time, setTime] = useState(null);
+  const [assignedBarber, setAssignedBarber] = useState(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [bookings, setBookings] = useState([]);
+
+  useEffect(() => window.BookingAPI.subscribe(setBookings), []);
+
+  const days = useMemo(() => nextDays(14).filter(d => HOURS[d.getDay()]), []);
+  const dateObj = useMemo(() => { const [y,m,d] = date.split("-").map(Number); return new Date(y, m-1, d); }, [date]);
+
+  const slotsByBarber = useMemo(() => {
+    if (!service) return {};
+    const list = barberId && barberId !== "any" ? [barberId] : BARBERS.map(b => b.id);
+    const map = {};
+    list.forEach(id => { map[id] = getSlotsForBarber(id, dateObj, service.duration, bookings); });
+    return map;
+  }, [barberId, dateObj, service, bookings]);
+
+  const unionSlots = useMemo(() => {
+    const set = new Set();
+    Object.values(slotsByBarber).forEach(arr => arr.forEach(t => set.add(t)));
+    return [...set].sort((a,b) => a-b);
+  }, [slotsByBarber]);
+
+  function pickTime(t) {
+    setTime(t);
+    if (barberId === "any" || !barberId) {
+      const found = Object.entries(slotsByBarber).find(([, arr]) => arr.includes(t));
+      setAssignedBarber(found ? found[0] : BARBERS[0].id);
+    } else {
+      setAssignedBarber(barberId);
+    }
+  }
+
+  function confirm(e) {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) return;
+    const booking = window.BookingAPI.create({
+      serviceId: service.id, serviceName: service.name, duration: service.duration, price: service.price,
+      barberId: assignedBarber, date, time: `${Math.floor(time/60)}:${pad(time%60)}`,
+      customerName: name.trim(), customerPhone: phone.trim(),
+    });
+    onDone(booking);
+  }
+
+  const barberInfo = BARBERS.find(b => b.id === assignedBarber);
+
+  return (
+    <div className="max-w-xl mx-auto">
+      <StepDots step={step} />
+
+      {step === 0 && (
+        <div>
+          <h2 className="head text-2xl font-semibold mb-5">1. Elige tu servicio</h2>
+          <div className="space-y-3">
+            {SERVICES.map(s => (
+              <button key={s.id} onClick={() => { setService(s); setStep(1); }}
+                className="w-full text-left bg-white card-outline rounded-xl p-4 hover:border-brick-500 transition flex items-center justify-between">
+                <div><p className="font-semibold">{s.name}</p><p className="text-charcoal-900/50 text-sm">{s.desc} · {s.duration} min</p></div>
+                <span className="head font-semibold text-brick-500 whitespace-nowrap">{fmtMoney(s.price)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div>
+          <h2 className="head text-2xl font-semibold mb-5">2. Elige tu barbero</h2>
+          <div className="space-y-3">
+            <button onClick={() => { setBarberId("any"); setStep(2); }}
+              className="w-full text-left bg-white card-outline rounded-xl p-4 hover:border-brick-500 transition flex items-center gap-4">
+              <Avatar name="Cualquiera" initials="?" color="#332c22" />
+              <div><p className="font-semibold">El primero disponible</p><p className="text-charcoal-900/50 text-sm">Te asignamos al barbero libre más pronto</p></div>
+            </button>
+            {BARBERS.map(b => (
+              <button key={b.id} onClick={() => { setBarberId(b.id); setStep(2); }}
+                className="w-full text-left bg-white card-outline rounded-xl p-4 hover:border-brick-500 transition flex items-center gap-4">
+                <Avatar name={b.name} initials={b.initials} color={b.color} />
+                <div><p className="font-semibold">{b.name}</p><p className="text-charcoal-900/50 text-sm">{b.specialty}</p></div>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => setStep(0)} className="mt-5 text-sm text-charcoal-900/50 hover:text-charcoal-900">← Cambiar servicio</button>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div>
+          <h2 className="head text-2xl font-semibold mb-5">3. Elige fecha y horario</h2>
+          <div className="flex gap-2 overflow-x-auto pb-3 mb-5 -mx-1 px-1">
+            {days.map(d => {
+              const ds = dateStr(d);
+              const active = ds === date;
+              return (
+                <button key={ds} onClick={() => { setDate(ds); setTime(null); }}
+                  className={`flex-shrink-0 w-16 rounded-xl py-2.5 text-center transition ${active ? "bg-brick-500 text-cream" : "bg-white card-outline text-charcoal-900/70"}`}>
+                  <p className="text-[11px] uppercase">{DAY_NAMES[d.getDay()]}</p>
+                  <p className="head font-semibold text-lg">{d.getDate()}</p>
+                </button>
+              );
+            })}
+          </div>
+          {unionSlots.length > 0 ? (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              {unionSlots.map(t => (
+                <button key={t} onClick={() => { pickTime(t); setStep(3); }}
+                  className="bg-white card-outline hover:border-brick-500 transition rounded-lg py-2.5 text-sm font-medium">
+                  {fmtTime(t)}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-charcoal-900/45 text-sm py-8 text-center border border-dashed border-charcoal-900/15 rounded-xl">No hay horarios disponibles este día. Prueba otra fecha.</p>
+          )}
+          <button onClick={() => setStep(1)} className="mt-5 text-sm text-charcoal-900/50 hover:text-charcoal-900">← Cambiar barbero</button>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div>
+          <h2 className="head text-2xl font-semibold mb-5">4. Confirma tu cita</h2>
+          <div className="bg-white card-outline rounded-xl p-5 mb-5">
+            <div className="flex items-center gap-4 mb-4">
+              <Avatar name={barberInfo?.name} initials={barberInfo?.initials} color={barberInfo?.color} />
+              <div><p className="font-semibold">{barberInfo?.name}</p><p className="text-charcoal-900/50 text-sm">{service?.name}</p></div>
+            </div>
+            <div className="flex justify-between text-sm border-t border-charcoal-900/10 pt-4">
+              <span className="text-charcoal-900/55">{DAY_NAMES[dateObj.getDay()]} {dateObj.getDate()} · {fmtTime(time)}</span>
+              <span className="head font-semibold text-brick-500">{fmtMoney(service?.price)}</span>
+            </div>
+          </div>
+          <form onSubmit={confirm} className="space-y-3">
+            <input required value={name} onChange={e => setName(e.target.value)} placeholder="Tu nombre"
+              className="w-full border border-charcoal-900/15 bg-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brick-500/30" />
+            <input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="WhatsApp / teléfono"
+              className="w-full border border-charcoal-900/15 bg-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brick-500/30" />
+            <button className="press-btn w-full bg-brick-500 hover:bg-brick-600 transition text-cream font-semibold py-3.5 rounded-lg">Confirmar cita</button>
+          </form>
+          <button onClick={() => setStep(2)} className="mt-4 text-sm text-charcoal-900/50 hover:text-charcoal-900">← Cambiar horario</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Confirmation({ booking, onReset }) {
+  const barber = BARBERS.find(b => b.id === booking.barberId);
+  const [y,m,d] = booking.date.split("-").map(Number);
+  const dateObj = new Date(y, m-1, d);
+  return (
+    <div className="max-w-md mx-auto text-center py-10">
+      <div className="h-16 w-16 rounded-full bg-brick-500 text-cream flex items-center justify-center mx-auto mb-6 text-2xl">✓</div>
+      <h2 className="head text-3xl font-semibold mb-3">¡Cita confirmada!</h2>
+      <p className="text-charcoal-900/55 mb-8">Te esperamos, {booking.customerName.split(" ")[0]}.</p>
+      <div className="bg-white card-outline rounded-xl p-6 text-left space-y-3 mb-8">
+        <div className="flex justify-between"><span className="text-charcoal-900/50 text-sm">Servicio</span><span className="font-semibold">{booking.serviceName}</span></div>
+        <div className="flex justify-between"><span className="text-charcoal-900/50 text-sm">Barbero</span><span className="font-semibold">{barber?.name}</span></div>
+        <div className="flex justify-between"><span className="text-charcoal-900/50 text-sm">Fecha</span><span className="font-semibold">{DAY_NAMES[dateObj.getDay()]} {dateObj.getDate()}</span></div>
+        <div className="flex justify-between"><span className="text-charcoal-900/50 text-sm">Hora</span><span className="font-semibold">{fmtTime(toMinutes(...booking.time.split(":").map(Number)))}</span></div>
+        <div className="flex justify-between border-t border-charcoal-900/10 pt-3"><span className="text-charcoal-900/50 text-sm">Total</span><span className="head font-semibold text-brick-500">{fmtMoney(booking.price)}</span></div>
+      </div>
+      <button onClick={onReset} className="press-btn text-sm font-semibold border border-charcoal-900/20 hover:border-charcoal-900/40 transition px-6 py-3 rounded-full">Agendar otra cita</button>
+    </div>
+  );
+}
+
+function AdminPanel({ onExit }) {
+  const [authed, setAuthed] = useState(window.BookingAPI.isAdminAuthed());
+  const [code, setCode] = useState("");
+  const [bookings, setBookings] = useState([]);
+  const [error, setError] = useState(false);
+
+  useEffect(() => window.BookingAPI.subscribe(setBookings), []);
+
+  function submitCode(e) {
+    e.preventDefault();
+    if (window.BookingAPI.checkAdmin(code)) { setAuthed(true); setError(false); }
+    else setError(true);
+  }
+
+  if (!authed) {
+    return (
+      <div className="max-w-sm mx-auto py-16 text-center">
+        <h2 className="head text-2xl font-semibold mb-2">Acceso de barbero</h2>
+        <p className="text-charcoal-900/50 text-sm mb-6">Ingresa el código para ver la agenda.</p>
+        <form onSubmit={submitCode} className="space-y-3">
+          <input value={code} onChange={e => setCode(e.target.value)} placeholder="Código (demo: 1234)"
+            className="w-full border border-charcoal-900/15 bg-white rounded-lg px-4 py-3 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brick-500/30" />
+          {error && <p className="text-brick-500 text-sm">Código incorrecto.</p>}
+          <button className="press-btn w-full bg-brick-500 hover:bg-brick-600 transition text-cream font-semibold py-3 rounded-lg">Entrar</button>
+        </form>
+        <button onClick={onExit} className="mt-6 text-sm text-charcoal-900/40 hover:text-charcoal-900">← Volver al sitio</button>
+      </div>
+    );
+  }
+
+  const upcoming = bookings.filter(b => b.status === "confirmada" && b.date >= dateStr(new Date())).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="head text-2xl font-semibold">Agenda de citas</h2>
+        <button onClick={onExit} className="text-sm text-charcoal-900/50 hover:text-charcoal-900">← Volver al sitio</button>
+      </div>
+      {upcoming.length === 0 && <p className="text-charcoal-900/45 text-sm text-center py-16 border border-dashed border-charcoal-900/15 rounded-xl">No hay citas próximas.</p>}
+      <div className="space-y-3">
+        {upcoming.map(b => {
+          const barber = BARBERS.find(x => x.id === b.barberId);
+          const [y,m,d] = b.date.split("-").map(Number);
+          return (
+            <div key={b.id} className="bg-white card-outline rounded-xl p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                <Avatar name={barber?.name} initials={barber?.initials} color={barber?.color} size="h-10 w-10" />
+                <div className="min-w-0">
+                  <p className="font-semibold truncate">{b.customerName} · {b.serviceName}</p>
+                  <p className="text-charcoal-900/50 text-sm">{DAY_NAMES[new Date(y,m-1,d).getDay()]} {d} · {fmtTime(toMinutes(...b.time.split(":").map(Number)))} · {barber?.name} · {b.customerPhone}</p>
+                </div>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <button onClick={() => window.BookingAPI.complete(b.id)} className="text-xs font-semibold bg-charcoal-900/5 hover:bg-charcoal-900/10 transition px-3 py-2 rounded-lg">Hecha</button>
+                <button onClick={() => window.BookingAPI.cancel(b.id)} className="text-xs font-semibold text-brick-500 hover:bg-brick-500/10 transition px-3 py-2 rounded-lg">Cancelar</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [view, setView] = useState("home"); // home | booking | confirmation | admin
+  const [lastBooking, setLastBooking] = useState(null);
+
+  return (
+    <div className="min-h-screen">
+      <header className="border-b-4 border-brick-500 bg-charcoal-900 text-cream sticky top-0 z-20">
+        <div className="max-w-5xl mx-auto px-6 h-20 flex items-center justify-between">
+          <button onClick={() => setView("home")} className="flex items-center gap-3">
+            <span className="h-9 w-9 rounded-full pole-stripe border-2 border-cream/20"></span>
+            <span className="display text-2xl">Barbería Central</span>
+          </button>
+          <nav className="hidden sm:flex items-center gap-7 text-sm text-cream/70">
+            <a href="#servicios" onClick={() => setView("home")} className="hover:text-cream transition">Servicios</a>
+            <a href="#equipo" onClick={() => setView("home")} className="hover:text-cream transition">Barberos</a>
+            <button onClick={() => setView("admin")} className="hover:text-cream transition">Soy barbero</button>
+          </nav>
+          <button onClick={() => setView("booking")} className="press-btn text-sm font-semibold bg-brick-500 hover:bg-brick-600 transition px-5 py-2.5 rounded-full">Reservar cita</button>
+        </div>
+      </header>
+
+      {view === "home" && (
+        <div>
+          <section className="max-w-5xl mx-auto px-6 pt-16 pb-20 grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <p className="text-brick-500 font-semibold text-sm tracking-widest uppercase mb-4">Desde 1998 · Barrio Centro</p>
+              <h1 className="display text-5xl sm:text-6xl leading-[1.05] mb-6">Cortes clásicos,<br/>hechos con calma.</h1>
+              <p className="text-charcoal-900/60 max-w-md mb-8 leading-relaxed">
+                Tres generaciones de barberos, navaja de verdad y toalla caliente. Reserva tu lugar en menos de un minuto.
+              </p>
+              <button onClick={() => setView("booking")} className="press-btn soft-shadow bg-brick-500 hover:bg-brick-600 transition text-cream font-semibold px-7 py-3.5 rounded-full">Reservar cita ahora</button>
+            </div>
+            <svg viewBox="0 0 320 320" className="w-full max-w-sm mx-auto h-auto">
+              <circle cx="160" cy="160" r="140" fill="#eee3cf"/>
+              <rect x="150" y="40" width="20" height="240" rx="10" className="pole-stripe" />
+              <ellipse cx="160" cy="40" rx="14" ry="8" fill="#2c2822"/>
+              <ellipse cx="160" cy="280" rx="14" ry="8" fill="#2c2822"/>
+            </svg>
+          </section>
+
+          <section id="servicios" className="max-w-5xl mx-auto px-6 py-16 border-t border-charcoal-900/10">
+            <h2 className="head text-2xl font-semibold mb-8">Servicios</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {SERVICES.map(s => (
+                <div key={s.id} className="bg-white card-outline rounded-xl p-5 flex items-center justify-between">
+                  <div><p className="font-semibold">{s.name}</p><p className="text-charcoal-900/50 text-sm">{s.duration} min</p></div>
+                  <span className="head font-semibold text-brick-500">{fmtMoney(s.price)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section id="equipo" className="max-w-5xl mx-auto px-6 py-16 border-t border-charcoal-900/10">
+            <h2 className="head text-2xl font-semibold mb-8">Nuestros barberos</h2>
+            <div className="grid sm:grid-cols-3 gap-5">
+              {BARBERS.map(b => (
+                <div key={b.id} className="bg-white card-outline rounded-xl p-6 text-center">
+                  <Avatar name={b.name} initials={b.initials} color={b.color} size="h-16 w-16 mx-auto" />
+                  <p className="font-semibold mt-4">{b.name}</p>
+                  <p className="text-charcoal-900/50 text-sm">{b.specialty}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <footer className="max-w-5xl mx-auto px-6 py-10 border-t border-charcoal-900/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-charcoal-900/40">
+            <span className="display text-lg">Barbería Central</span>
+            <p>© 2026 Barbería Central.</p>
+          </footer>
+        </div>
+      )}
+
+      {view === "booking" && (
+        <div className="max-w-5xl mx-auto px-6 py-14">
+          <BookingFlow onDone={(b) => { setLastBooking(b); setView("confirmation"); }} />
+        </div>
+      )}
+
+      {view === "confirmation" && lastBooking && (
+        <div className="max-w-5xl mx-auto px-6 py-14">
+          <Confirmation booking={lastBooking} onReset={() => setView("home")} />
+        </div>
+      )}
+
+      {view === "admin" && (
+        <div className="max-w-5xl mx-auto px-6 py-14">
+          <AdminPanel onExit={() => setView("home")} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

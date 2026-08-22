@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Hours — Nuevo álbum de Reverie</title>
+<meta name="description" content="El nuevo álbum de Reverie ya está disponible para pre-guardar. Ocho canciones grabadas en una sola noche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { display: ['Bebas Neue','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: { noir:'#0d0b0b', bone:'#f2ede4', wine: {400:'#a6394a',500:'#7a1f2b',600:'#631822'}, gold: {300:'#e3c568',400:'#c9a227'} }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #0d0b0b; }
+  .display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.02em; }
+  .soft-shadow { box-shadow: 0 20px 50px -20px rgba(201,162,39,0.25); }
+  .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px); }
+  .card-outline { border: 1px solid rgba(242,237,228,0.12); }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin-slow { animation: spin-slow 8s linear infinite; }
+  @keyframes eq { 0%,100% { height: 20%; } 50% { height: 100%; } }
+</style>
+</head>
+<body class="text-bone antialiased">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const TRACKS = [
+  { n: "01", title: "Midnight Hours", dur: "3:42" },
+  { n: "02", title: "Static & Silence", dur: "4:05" },
+  { n: "03", title: "Amber Light", dur: "2:58" },
+  { n: "04", title: "Nothing Left to Say", dur: "3:21" },
+  { n: "05", title: "Reverie (Interlude)", dur: "1:40" },
+  { n: "06", title: "Glass Houses", dur: "3:55" },
+  { n: "07", title: "One More Night", dur: "4:12" },
+  { n: "08", title: "Fade Out", dur: "5:03" },
+];
+
+function EqBars() {
+  return (
+    <span className="inline-flex items-end gap-[2px] h-3.5 w-4">
+      <span className="w-[3px] bg-gold-400 rounded-sm" style={{animation:"eq 0.6s ease-in-out infinite", animationDelay:"0s"}}></span>
+      <span className="w-[3px] bg-gold-400 rounded-sm" style={{animation:"eq 0.6s ease-in-out infinite", animationDelay:"0.2s"}}></span>
+      <span className="w-[3px] bg-gold-400 rounded-sm" style={{animation:"eq 0.6s ease-in-out infinite", animationDelay:"0.4s"}}></span>
+    </span>
+  );
+}
+
+function TrackList() {
+  const [playing, setPlaying] = useState(null);
+  return (
+    <div className="divide-y divide-bone/10">
+      {TRACKS.map(t => (
+        <button key={t.n} onClick={() => setPlaying(playing === t.n ? null : t.n)}
+          className="w-full flex items-center gap-4 py-4 text-left hover:bg-bone/[0.03] transition px-2 -mx-2 rounded-lg group">
+          <span className="font-mono text-sm text-bone/35 w-6">{t.n}</span>
+          <span className="flex-1 font-medium group-hover:text-gold-300 transition">{t.title}</span>
+          {playing === t.n ? <EqBars /> : <span className="text-bone/30 text-xs">▶</span>}
+          <span className="text-bone/40 text-sm font-mono">{t.dur}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <header className="max-w-5xl mx-auto px-6 h-20 flex items-center justify-between">
+        <span className="display text-2xl">REVERIE</span>
+        <nav className="hidden sm:flex items-center gap-8 text-sm text-bone/60">
+          <a href="#tracks" className="hover:text-bone transition">Canciones</a>
+          <a href="#tour" className="hover:text-bone transition">Gira</a>
+        </nav>
+        <a href="#presave" className="press-btn text-sm font-semibold bg-gold-400 text-noir px-5 py-2.5 rounded-full">Pre-guardar</a>
+      </header>
+
+      <section className="max-w-5xl mx-auto px-6 pt-10 pb-24 grid lg:grid-cols-[0.9fr_1.1fr] gap-14 items-center">
+        <div className="relative mx-auto">
+          <div className="spin-slow h-64 w-64 sm:h-80 sm:w-80 rounded-full bg-gradient-to-br from-wine-500 to-noir border-4 border-bone/10 flex items-center justify-center soft-shadow">
+            <div className="h-20 w-20 rounded-full bg-noir border border-bone/20 flex items-center justify-center">
+              <div className="h-3 w-3 rounded-full bg-gold-400"></div>
+            </div>
+          </div>
+          <div className="absolute -right-4 top-8 h-40 w-3 bg-bone/20 rounded-full origin-top rotate-[20deg]"></div>
+        </div>
+        <div>
+          <p className="text-gold-400 font-semibold text-sm tracking-widest uppercase mb-4">Nuevo álbum · 14 de marzo</p>
+          <h1 className="display text-6xl sm:text-8xl leading-[0.9] mb-6">MIDNIGHT<br/>HOURS</h1>
+          <p className="text-bone/55 max-w-md mb-8 leading-relaxed">
+            Ocho canciones grabadas en una sola noche, sin metrónomo y con las luces apagadas. El tercer álbum de Reverie.
+          </p>
+          <div id="presave" className="flex flex-col sm:flex-row gap-4">
+            <a href="#" className="press-btn soft-shadow text-center bg-gold-400 hover:bg-gold-300 transition text-noir font-semibold px-7 py-3.5 rounded-full">Pre-guardar en Spotify</a>
+            <a href="#tracks" className="press-btn text-center border border-bone/25 hover:border-bone/50 transition font-semibold px-7 py-3.5 rounded-full">Escuchar avance</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="tracks" className="max-w-3xl mx-auto px-6 py-20 border-t border-bone/10">
+        <p className="text-gold-400 font-semibold text-sm tracking-widest uppercase mb-2">Lista de canciones</p>
+        <h2 className="display text-4xl mb-8">MIDNIGHT HOURS</h2>
+        <TrackList />
+      </section>
+
+      <section id="tour" className="max-w-3xl mx-auto px-6 py-20 border-t border-bone/10">
+        <p className="text-gold-400 font-semibold text-sm tracking-widest uppercase mb-2">En vivo</p>
+        <h2 className="display text-4xl mb-8">GIRA 2026</h2>
+        <div className="space-y-0">
+          <div className="flex items-center justify-between py-4 border-b border-bone/10">
+            <div><p className="font-semibold">Ciudad de México</p><p className="text-bone/40 text-sm">Foro Indie Rocks</p></div>
+            <div className="text-right"><p className="font-mono text-sm text-bone/60">18 Abr</p><a href="#" className="text-gold-400 text-sm hover:underline">Boletos</a></div>
+          </div>
+          <div className="flex items-center justify-between py-4 border-b border-bone/10">
+            <div><p className="font-semibold">Guadalajara</p><p className="text-bone/40 text-sm">C3 Stage</p></div>
+            <div className="text-right"><p className="font-mono text-sm text-bone/60">22 Abr</p><a href="#" className="text-gold-400 text-sm hover:underline">Boletos</a></div>
+          </div>
+          <div className="flex items-center justify-between py-4">
+            <div><p className="font-semibold">Monterrey</p><p className="text-bone/40 text-sm">Auditorio Banamex</p></div>
+            <div className="text-right"><p className="font-mono text-sm text-bone/60">27 Abr</p><a href="#" className="text-gold-400 text-sm hover:underline">Boletos</a></div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="max-w-5xl mx-auto px-6 py-10 border-t border-bone/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-bone/35">
+        <span className="display text-lg text-bone/60">REVERIE</span>
+        <p>© 2026 Reverie Music.</p>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

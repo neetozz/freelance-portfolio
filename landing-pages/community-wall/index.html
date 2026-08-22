@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loopy — Comparte por qué te encanta</title>
+<meta name="description" content="Loopy acaba de lanzar. Este es el muro en vivo de la comunidad — deja tu mensaje y aparece al instante.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { hand: ['Caveat','cursive'], display: ['Plus Jakarta Sans','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: { ink:'#1f1b2e', violet: {400:'#9b7fe0',500:'#7c5cd1',600:'#6647b3'} }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #fdfcff; }
+  .display { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .hand { font-family: 'Caveat', cursive; }
+  .soft-shadow { box-shadow: 0 14px 30px -14px rgba(124,92,209,0.28); }
+  .press-btn { transition: transform .15s ease; } .press-btn:hover { transform: translateY(-2px) rotate(0deg) !important; }
+</style>
+</head>
+<body class="text-ink antialiased">
+<div id="root"></div>
+
+<!--
+  DATA LAYER — Firebase Firestore en tiempo real.
+  Colección "loopy_wall": cualquier persona que abra esta página ve los mismos
+  mensajes al instante, sin recargar.
+-->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, getDocs, query, orderBy, limit, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCPoSqAmNg7fGYG8574AoRA5LrCrC69hzE",
+    authDomain: "portafolio-freelance.firebaseapp.com",
+    projectId: "portafolio-freelance",
+    storageBucket: "portafolio-freelance.firebasestorage.app",
+    messagingSenderId: "433192481544",
+    appId: "1:433192481544:web:1d5ee3fa77ede953f872bd",
+    measurementId: "G-7MECJ65R05"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const wallCol = collection(db, "loopy_wall");
+
+  const SEED = [
+    { name: "Fer", emoji: "🎉", text: "¡Justo lo que necesitaba para organizar mi semana!", ts: Date.now()-1000*60*30 },
+    { name: "Bruno", emoji: "🔥", text: "La mejor app que he probado en meses.", ts: Date.now()-1000*60*90 },
+    { name: "Ana", emoji: "💜", text: "El equipo entero ya se cambió a Loopy.", ts: Date.now()-1000*60*150 },
+    { name: "Kike", emoji: "🚀", text: "Onboarding buenísimo, en 2 min ya estaba usándolo.", ts: Date.now()-1000*60*240 },
+  ];
+
+  (async function ensureSeed() {
+    const snap = await getDocs(query(wallCol, limit(1)));
+    if (snap.empty) {
+      for (const m of SEED) await addDoc(wallCol, m);
+    }
+  })();
+
+  window.LoopyWall = {
+    subscribe(cb) {
+      const q = query(wallCol, orderBy("ts", "desc"), limit(30));
+      const unsub = onSnapshot(q, (qs) => cb(qs.docs.map(d => d.data())));
+      return unsub;
+    },
+    async post(msg) {
+      await addDoc(wallCol, msg);
+    }
+  };
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+const TONES = ["bg-violet-50 border-violet-200", "bg-amber-50 border-amber-200", "bg-emerald-50 border-emerald-200", "bg-rose-50 border-rose-200", "bg-sky-50 border-sky-200"];
+const EMOJIS = ["🎉","🔥","💜","🚀","✨","👏"];
+function toneFor(seed) { return TONES[seed % TONES.length]; }
+function rotFor(seed) { const rots = [-2,-1,0,1,2]; return rots[seed % rots.length]; }
+
+function Note({ msg, i }) {
+  const seed = (msg.name.length + msg.text.length + i);
+  return (
+    <div className={`border-2 rounded-2xl p-5 soft-shadow ${toneFor(seed)}`} style={{ transform: `rotate(${rotFor(seed)}deg)` }}>
+      <p className="hand text-2xl leading-snug mb-3">"{msg.text}"</p>
+      <p className="text-sm font-semibold flex items-center gap-1.5">{msg.emoji} {msg.name}</p>
+    </div>
+  );
+}
+
+function PostForm({ onPost }) {
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [emoji, setEmoji] = useState("🎉");
+
+  function submit(e) {
+    e.preventDefault();
+    if (!name.trim() || !text.trim()) return;
+    onPost({ name: name.trim(), text: text.trim(), emoji, ts: Date.now() });
+    setText("");
+  }
+
+  return (
+    <form onSubmit={submit} className="bg-white rounded-2xl border-2 border-violet-200 soft-shadow p-6">
+      <p className="display font-bold mb-4">Deja tu mensaje en el muro</p>
+      <input required value={name} onChange={e => setName(e.target.value)} placeholder="Tu nombre"
+        className="w-full border border-ink/15 rounded-lg px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-violet-400/40" />
+      <textarea required value={text} onChange={e => setText(e.target.value)} rows="3" placeholder="¿Por qué te encanta Loopy?"
+        className="w-full border border-ink/15 rounded-lg px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-violet-400/40"></textarea>
+      <div className="flex items-center gap-2 mb-4">
+        {EMOJIS.map(e => (
+          <button type="button" key={e} onClick={() => setEmoji(e)}
+            className={`h-9 w-9 rounded-full text-lg flex items-center justify-center transition ${emoji===e ? "bg-violet-500/20 ring-2 ring-violet-400" : "bg-ink/5"}`}>{e}</button>
+        ))}
+      </div>
+      <button className="press-btn w-full bg-violet-500 hover:bg-violet-600 transition text-white font-bold py-3 rounded-lg">Publicar en el muro</button>
+    </form>
+  );
+}
+
+function App() {
+  const [wall, setWall] = useState([]);
+  useEffect(() => window.LoopyWall.subscribe(setWall), []);
+
+  return (
+    <div>
+      <header className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+        <span className="display font-extrabold text-xl">loopy</span>
+        <a href="#wall" className="press-btn text-sm font-bold bg-violet-500 text-white px-5 py-2.5 rounded-full">Ver el muro</a>
+      </header>
+
+      <section className="max-w-3xl mx-auto px-6 pt-8 pb-16 text-center">
+        <p className="inline-flex items-center gap-2 text-xs font-bold text-violet-600 bg-violet-50 px-3 py-1.5 rounded-full mb-6">
+          <span className="h-1.5 w-1.5 rounded-full bg-violet-500 animate-pulse"></span> Recién lanzado
+        </p>
+        <h1 className="display text-4xl sm:text-5xl font-extrabold leading-[1.1] mb-6">
+          Loopy ya está aquí. <span className="text-violet-500">Cuéntanos qué te parece.</span>
+        </h1>
+        <p className="text-ink/55 max-w-lg mx-auto">
+          Este es el muro en vivo de la comunidad — cada mensaje aparece al instante para todos.
+        </p>
+      </section>
+
+      <section id="wall" className="max-w-3xl mx-auto px-6 pb-12">
+        <PostForm onPost={(m) => window.LoopyWall.post(m)} />
+      </section>
+
+      <section className="max-w-5xl mx-auto px-6 pb-24">
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">
+          {wall.map((m, i) => <Note key={m.ts+i} msg={m} i={i} />)}
+        </div>
+      </section>
+
+      <footer className="max-w-6xl mx-auto px-6 py-10 border-t border-ink/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink/40">
+        <span className="display font-extrabold">loopy</span>
+        <p>© 2026 Loopy, Inc.</p>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
