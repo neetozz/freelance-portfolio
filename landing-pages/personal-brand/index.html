@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elena Cruz — Consultora de Marca y Diseño de Producto</title>
+<meta name="description" content="Ayudo a founders en etapa temprana a convertir ideas crudas en productos en los que la gente confía. Agenda una llamada de descubrimiento gratis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { serif: ['Instrument Serif', 'serif'], sans: ['Inter', 'sans-serif'] },
+        colors: {
+          paper: '#ffffff',
+          ink: '#211f2e',
+          plum: { 50:'#f3edf7', 100:'#e3d3ee', 300:'#b98fd6', 500:'#7c4aa8', 600:'#653d8b' },
+          sage: { 400:'#8fae8a', 500:'#6f9269' }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #ffffff; }
+  h1,h2,.serif { font-family: 'Instrument Serif', serif; }
+  .serif-italic { font-family: 'Instrument Serif', serif; font-style: italic; }
+  .soft-shadow { box-shadow: 0 14px 32px -12px rgba(124,74,168,0.20), 0 2px 6px -2px rgba(33,31,46,0.08); }
+  .press-btn { transition: transform .15s ease, box-shadow .15s ease; }
+  .press-btn:hover { transform: translateY(-2px); }
+  #menu-toggle:checked ~ #overlay-menu { display: flex; }
+  #menu-toggle:checked ~ label .icon-open { display: none; }
+  #menu-toggle:checked ~ label .icon-close { display: block; }
+</style>
+</head>
+<body class="text-ink antialiased">
+
+<input type="checkbox" id="menu-toggle" class="hidden">
+
+<!-- MINIMAL FLOATING NAV -->
+<div class="fixed top-0 inset-x-0 z-50 flex items-center justify-between px-8 py-6">
+  <a href="#" class="serif-italic text-2xl">Elena Cruz</a>
+  <label for="menu-toggle" class="press-btn h-11 w-11 rounded-full bg-ink text-paper flex items-center justify-center cursor-pointer">
+    <svg class="icon-open" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 1h14M1 6h14M1 11h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="icon-close hidden" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </label>
+</div>
+
+<!-- FULLSCREEN OVERLAY MENU -->
+<div id="overlay-menu" class="hidden fixed inset-0 z-40 bg-ink text-paper flex-col items-center justify-center gap-8">
+  <a href="#work" class="serif text-5xl hover:text-plum-300 transition">Proyectos</a>
+  <a href="#process" class="serif text-5xl hover:text-plum-300 transition">Proceso</a>
+  <a href="#about" class="serif text-5xl hover:text-plum-300 transition">Sobre mí</a>
+  <a href="#contact" class="serif text-5xl hover:text-plum-300 transition">Contacto</a>
+</div>
+
+<!-- HERO -->
+<section class="max-w-6xl mx-auto px-8 pt-32 pb-28 relative">
+  <p class="text-plum-500 font-semibold text-sm tracking-widest uppercase mb-6">Consultora de Marca y Producto</p>
+  <h1 class="text-[13vw] sm:text-8xl lg:text-9xl leading-[0.92] mb-4">
+    Ideas crudas.<br><span class="italic text-plum-500">Productos</span> en los<br>que confiar.
+  </h1>
+  <div class="mt-10 max-w-md ml-auto text-right">
+    <p class="text-ink/60 leading-relaxed mb-6">
+      Diez años diseñando para startups en etapa temprana. Trabajo con un puñado de founders a la vez.
+    </p>
+    <a href="#contact" class="press-btn soft-shadow inline-block bg-plum-500 hover:bg-plum-600 transition text-white font-semibold px-7 py-3.5 rounded-full">Agenda una llamada gratis</a>
+  </div>
+  <svg viewBox="0 0 200 220" class="hidden lg:block absolute right-0 top-10 w-40 h-auto opacity-90">
+    <path d="M100 40c-24 0-40 18-40 44c0 17 7 31 16 39c-22 8-36 24-38 44h124c-2-20-16-36-38-44c9-8 16-22 16-39c0-26-16-44-40-44z" fill="none" stroke="#211f2e" stroke-width="1.4"/>
+    <path d="M68 88c5-14 17-23 34-23s29 9 34 23" stroke="#7c4aa8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </svg>
+</section>
+
+<!-- LOGOS -->
+<section class="border-y border-ink/10 py-7 px-8">
+  <div class="max-w-5xl mx-auto flex flex-wrap justify-center gap-x-14 gap-y-3 text-ink/30 font-semibold">
+    <span>Northwind</span><span>Kestrel</span><span>Orbital</span><span>Lumen Labs</span><span>Nimbus</span>
+  </div>
+</section>
+
+<!-- WORK — alternating full-width panels -->
+<section id="work" class="py-8">
+  <div class="max-w-5xl mx-auto px-8 pt-16 pb-6">
+    <p class="text-plum-500 font-semibold text-sm tracking-widest uppercase mb-4">Proyectos seleccionados</p>
+  </div>
+
+  <div class="border-t border-ink/10 py-16 px-8">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-[auto_1fr_1fr] gap-8 items-center">
+      <span class="serif text-7xl text-plum-100 hidden md:block">01</span>
+      <svg viewBox="0 0 200 160" class="w-full max-w-xs"><rect x="20" y="20" width="160" height="110" rx="8" fill="none" stroke="#211f2e" stroke-width="1.4"/><path d="M40 60l30 30 60-60" stroke="#7c4aa8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <p class="text-plum-500 text-xs font-semibold uppercase tracking-wide mb-2">Fintech · Marca + Web</p>
+        <h3 class="serif text-3xl mb-3">Northwind — reconstruyendo la confianza para un relanzamiento fintech</h3>
+        <p class="text-ink/55">Rebranding completo que subió la conversión de registros un 38%.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-ink/10 py-16 px-8 bg-plum-50/50">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-[auto_1fr_1fr] gap-8 items-center">
+      <span class="serif text-7xl text-plum-100 hidden md:block">02</span>
+      <div class="md:order-3">
+        <p class="text-plum-500 text-xs font-semibold uppercase tracking-wide mb-2">SaaS · Diseño de producto</p>
+        <h3 class="serif text-3xl mb-3">Kestrel — diseñando el onboarding desde cero</h3>
+        <p class="text-ink/55">Redujo el tiempo al primer valor de 12 minutos a menos de 3.</p>
+      </div>
+      <svg viewBox="0 0 200 160" class="w-full max-w-xs md:order-2"><circle cx="100" cy="80" r="55" fill="none" stroke="#211f2e" stroke-width="1.4"/><path d="M100 50v30l24 14" stroke="#6f9269" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <div class="border-t border-ink/10 py-16 px-8">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-[auto_1fr_1fr] gap-8 items-center">
+      <span class="serif text-7xl text-plum-100 hidden md:block">03</span>
+      <svg viewBox="0 0 200 160" class="w-full max-w-xs"><path d="M100 20l14 32 35 5-26 24 7 35-30-18-30 18 7-35-26-24 35-5z" fill="none" stroke="#7c4aa8" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <div>
+        <p class="text-plum-500 text-xs font-semibold uppercase tracking-wide mb-2">D2C · Campaña de lanzamiento</p>
+        <h3 class="serif text-3xl mb-3">Orbital — sitio que agotó inventario en 48 horas</h3>
+        <p class="text-ink/55">Diseño y lanzamiento de todo el sitio de pre-venta.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-b border-ink/10 py-16 px-8 bg-plum-50/50">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-[auto_1fr_1fr] gap-8 items-center">
+      <span class="serif text-7xl text-plum-100 hidden md:block">04</span>
+      <div class="md:order-3">
+        <p class="text-plum-500 text-xs font-semibold uppercase tracking-wide mb-2">Marketplace · Sistema de diseño</p>
+        <h3 class="serif text-3xl mb-3">Lumen Labs — sistema de diseño para 6 personas</h3>
+        <p class="text-ink/55">Redujo a la mitad el tiempo de diseño de nuevas funciones.</p>
+      </div>
+      <svg viewBox="0 0 200 160" class="w-full max-w-xs md:order-2"><rect x="30" y="30" width="55" height="55" rx="6" fill="none" stroke="#6f9269" stroke-width="1.5"/><rect x="115" y="30" width="55" height="55" rx="6" fill="none" stroke="#211f2e" stroke-opacity="0.35" stroke-width="1.5"/><rect x="30" y="95" width="55" height="35" rx="6" fill="none" stroke="#211f2e" stroke-opacity="0.35" stroke-width="1.5"/><rect x="115" y="95" width="55" height="35" rx="6" fill="none" stroke="#7c4aa8" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS — timeline -->
+<section id="process" class="py-28 px-8 bg-ink text-paper">
+  <div class="max-w-3xl mx-auto">
+    <p class="text-plum-300 font-semibold text-sm tracking-widest uppercase mb-4">Cómo trabajaríamos juntos</p>
+    <h2 class="serif text-4xl mb-14">Un proceso simple y honesto</h2>
+    <div class="space-y-0">
+      <div class="flex gap-6 border-t border-paper/10 py-7">
+        <span class="serif text-3xl text-plum-300 w-12 flex-shrink-0">01</span>
+        <div><h3 class="font-semibold mb-1">Llamada de descubrimiento</h3><p class="text-paper/50 text-sm">30 minutos, sin presentaciones de venta.</p></div>
+      </div>
+      <div class="flex gap-6 border-t border-paper/10 py-7">
+        <span class="serif text-3xl text-plum-300 w-12 flex-shrink-0">02</span>
+        <div><h3 class="font-semibold mb-1">Propuesta y alcance</h3><p class="text-paper/50 text-sm">Precio fijo con entregables y tiempos claros.</p></div>
+      </div>
+      <div class="flex gap-6 border-t border-paper/10 py-7">
+        <span class="serif text-3xl text-plum-300 w-12 flex-shrink-0">03</span>
+        <div><h3 class="font-semibold mb-1">Sprints de diseño</h3><p class="text-paper/50 text-sm">Revisiones semanales, siempre ves el avance.</p></div>
+      </div>
+      <div class="flex gap-6 border-t border-b border-paper/10 py-7">
+        <span class="serif text-3xl text-plum-300 w-12 flex-shrink-0">04</span>
+        <div><h3 class="font-semibold mb-1">Entrega y soporte</h3><p class="text-paper/50 text-sm">Archivos listos y dos semanas de soporte gratis.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="py-28 px-8">
+  <div class="max-w-5xl mx-auto grid md:grid-cols-[1.2fr_0.8fr] gap-14 items-center">
+    <div>
+      <p class="text-plum-500 font-semibold text-sm tracking-widest uppercase mb-4">Sobre mí</p>
+      <h2 class="serif text-4xl mb-6">Diez años después, sigo diseñando directo para founders.</h2>
+      <p class="text-ink/60 leading-relaxed mb-4">
+        Empecé como diseñadora #1 en una startup de Y Combinator, luego pasé seis años liderando diseño en dos empresas Serie B.
+      </p>
+      <p class="text-ink/60 leading-relaxed">
+        Si estás en etapa pre-seed a Serie A y necesitas a alguien que piense tanto en marca como en producto, hablemos.
+      </p>
+    </div>
+    <svg viewBox="0 0 240 280" class="w-full max-w-xs mx-auto">
+      <circle cx="120" cy="140" r="130" fill="#e3d3ee" opacity="0.4"/>
+      <path d="M120 60c-30 0-50 22-50 56c0 21 9 38 20 48c-27 10-44 30-47 56h154c-3-26-20-46-47-56c11-10 20-27 20-48c0-34-20-56-50-56z" fill="none" stroke="#211f2e" stroke-width="1.4"/>
+      <path d="M85 108c6-17 21-28 35-28s29 11 35 28" stroke="#7c4aa8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- TESTIMONIAL — full bleed pull quote -->
+<section class="py-28 px-8 bg-plum-500 text-white">
+  <p class="serif text-4xl sm:text-6xl leading-tight max-w-4xl mx-auto text-center">
+    "Elena no solo nos hizo ver mejor — nos ayudó a entender qué éramos en realidad como empresa."
+  </p>
+  <p class="text-center mt-8 font-semibold">Marcus Webb <span class="text-white/60 font-normal">· Founder & CEO, Northwind</span></p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="py-28 px-8">
+  <div class="max-w-xl mx-auto text-center">
+    <p class="text-plum-500 font-semibold text-sm tracking-widest uppercase mb-4">Trabajemos juntos</p>
+    <h2 class="serif text-4xl mb-6">¿Tienes un proyecto en mente?</h2>
+    <p class="text-ink/60 mb-10">Tomo entre 2 y 3 proyectos nuevos por trimestre.</p>
+    <form class="text-left space-y-4" onsubmit="event.preventDefault(); alert('Solo demo — conecta este formulario a tu correo o CRM.');">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <input required placeholder="Tu nombre" class="border border-ink/15 bg-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
+        <input required type="email" placeholder="Correo electrónico" class="border border-ink/15 bg-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
+      </div>
+      <textarea required placeholder="Cuéntame sobre tu proyecto" rows="4" class="w-full border border-ink/15 bg-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
+      <button class="press-btn soft-shadow w-full bg-plum-500 hover:bg-plum-600 transition text-white font-semibold py-3.5 rounded-xl">Enviar mensaje</button>
+    </form>
+  </div>
+</section>
+
+<footer class="border-t border-ink/10 py-10 px-8 text-center text-sm text-ink/40">
+  © 2026 Elena Cruz Design Studio.
+</footer>
+
+</body>
+</html>

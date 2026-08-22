@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Nombre — Landing Pages y Web Apps a la medida</title>
+<meta name="description" content="Diseño y construyo landing pages y pequeñas web apps que convierten. Mira ejemplos en vivo de mi trabajo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { display: ['Bricolage Grotesque','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: { ink:'#161616', coral: {50:'#fff0ee',100:'#ffdcd6',300:'#ff9c8a',500:'#ff4d3d',600:'#e63a2b'} }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #ffffff; }
+  h1,h2,h3,.display { font-family: 'Bricolage Grotesque', sans-serif; }
+  .card-outline { border: 1.5px solid rgba(22,22,22,0.12); }
+  .press-btn { transition: transform .15s ease, box-shadow .15s ease; } .press-btn:hover { transform: translateY(-2px); }
+  .preview-frame { border: none; width: 1440px; height: 1000px; transform: scale(var(--s)); transform-origin: top left; pointer-events: none; }
+  .preview-clip { overflow: hidden; }
+  .index-num { font-family: 'Bricolage Grotesque', sans-serif; -webkit-text-stroke: 1px rgba(22,22,22,0.15); color: transparent; }
+</style>
+</head>
+<body class="text-ink antialiased">
+
+<header class="sticky top-0 z-50 backdrop-blur bg-white/85 border-b-2 border-ink">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="display font-bold text-lg">Tu Nombre</div>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-ink/60">
+      <a href="#landings" class="hover:text-ink transition">Landing pages</a>
+      <a href="#apps" class="hover:text-ink transition">Web apps</a>
+      <a href="#servicios" class="hover:text-ink transition">Servicios</a>
+      <a href="#contacto" class="hover:text-ink transition">Contacto</a>
+    </nav>
+    <a href="#contacto" class="press-btn text-sm font-semibold bg-coral-500 text-white px-4 py-2 rounded-full">Trabajemos juntos</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="max-w-5xl mx-auto px-6 pt-20 pb-16">
+  <p class="inline-flex items-center gap-2 text-xs font-bold text-coral-600 bg-coral-50 px-3 py-1.5 rounded-full mb-7 uppercase tracking-wide">
+    Disponible para nuevos proyectos
+  </p>
+  <h1 class="display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.02] mb-7 max-w-3xl">
+    Landing pages y web apps que <span class="text-coral-500">venden</span>, no solo se ven bien.
+  </h1>
+  <p class="text-ink/55 text-lg max-w-xl mb-10">
+    Diseño y desarrollo sitios rápidos, responsivos y listos para convertir visitantes en clientes.
+  </p>
+  <div class="flex flex-col sm:flex-row gap-4">
+    <a href="#landings" class="press-btn bg-ink hover:bg-coral-500 transition text-white font-semibold px-7 py-3.5 rounded-full">Ver mi trabajo</a>
+    <a href="#contacto" class="press-btn border-2 border-ink hover:border-coral-500 hover:text-coral-500 transition font-semibold px-7 py-3.5 rounded-full">Cotizar mi proyecto</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="border-y-2 border-ink py-8 px-6">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8 text-center sm:text-left">
+    <div><p class="display text-3xl font-bold">48h</p><p class="text-ink/45 text-sm mt-1">Entrega express</p></div>
+    <div><p class="display text-3xl font-bold">100%</p><p class="text-ink/45 text-sm mt-1">Responsivo</p></div>
+    <div><p class="display text-3xl font-bold">0</p><p class="text-ink/45 text-sm mt-1">Dependencias pesadas</p></div>
+    <div><p class="display text-3xl font-bold">∞</p><p class="text-ink/45 text-sm mt-1">Revisiones en alcance</p></div>
+  </div>
+</section>
+
+<!-- LANDING PAGES — numbered catalog rows -->
+<section id="landings" class="py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="max-w-lg mb-14">
+      <p class="text-coral-600 font-bold text-sm tracking-widest uppercase mb-3">Portafolio</p>
+      <h2 class="display text-3xl sm:text-4xl font-bold">Landing pages</h2>
+    </div>
+
+    <a href="../landing-pages/saas-product/index.html" target="_blank" class="group grid md:grid-cols-[auto_1fr_1.2fr] gap-6 items-center py-8 border-t-2 border-ink">
+      <span class="index-num text-6xl font-bold hidden md:block">01</span>
+      <div class="preview-clip card-outline rounded-xl aspect-video bg-[#fbf8f2]" style="--s: 0.16">
+        <iframe class="preview-frame" src="../landing-pages/saas-product/index.html" tabindex="-1"></iframe>
+      </div>
+      <div>
+        <p class="text-coral-600 text-xs font-bold uppercase tracking-wide mb-2">SaaS · Producto digital</p>
+        <h3 class="display font-bold text-2xl mb-2 group-hover:text-coral-500 transition">Flowly — gestión de proyectos</h3>
+        <p class="text-ink/55 text-sm">Minimalista, ilustraciones propias, tipografía con personalidad.</p>
+      </div>
+    </a>
+
+    <a href="../landing-pages/local-business/index.html" target="_blank" class="group grid md:grid-cols-[auto_1fr_1.2fr] gap-6 items-center py-8 border-t-2 border-ink">
+      <span class="index-num text-6xl font-bold hidden md:block">02</span>
+      <div class="preview-clip card-outline rounded-xl aspect-video bg-[#f4ead9]" style="--s: 0.16">
+        <iframe class="preview-frame" src="../landing-pages/local-business/index.html" tabindex="-1"></iframe>
+      </div>
+      <div>
+        <p class="text-coral-600 text-xs font-bold uppercase tracking-wide mb-2">Negocio local · Restaurante</p>
+        <h3 class="display font-bold text-2xl mb-2 group-hover:text-coral-500 transition">Bella Vista — cocina italiana</h3>
+        <p class="text-ink/55 text-sm">Nav lateral fijo, menú ilustrado estilo tarjeta de papel.</p>
+      </div>
+    </a>
+
+    <a href="../landing-pages/personal-brand/index.html" target="_blank" class="group grid md:grid-cols-[auto_1fr_1.2fr] gap-6 items-center py-8 border-t-2 border-ink">
+      <span class="index-num text-6xl font-bold hidden md:block">03</span>
+      <div class="preview-clip card-outline rounded-xl aspect-video bg-white" style="--s: 0.16">
+        <iframe class="preview-frame" src="../landing-pages/personal-brand/index.html" tabindex="-1"></iframe>
+      </div>
+      <div>
+        <p class="text-coral-600 text-xs font-bold uppercase tracking-wide mb-2">Marca personal · Consultoría</p>
+        <h3 class="display font-bold text-2xl mb-2 group-hover:text-coral-500 transition">Elena Cruz — diseño de producto</h3>
+        <p class="text-ink/55 text-sm">Layout editorial de revista, menú de pantalla completa.</p>
+      </div>
+    </a>
+
+    <a href="../landing-pages/event-launch/index.html" target="_blank" class="group grid md:grid-cols-[auto_1fr_1.2fr] gap-6 items-center py-8 border-t-2 border-b-2 border-ink">
+      <span class="index-num text-6xl font-bold hidden md:block">04</span>
+      <div class="preview-clip card-outline rounded-xl aspect-video bg-[#15130f]" style="--s: 0.16">
+        <iframe class="preview-frame" src="../landing-pages/event-launch/index.html" tabindex="-1"></iframe>
+      </div>
+      <div>
+        <p class="text-coral-600 text-xs font-bold uppercase tracking-wide mb-2">Evento · Conferencia</p>
+        <h3 class="display font-bold text-2xl mb-2 group-hover:text-coral-500 transition">Cumbre Growth 2026</h3>
+        <p class="text-ink/55 text-sm">Grid tipo bento, barra de navegación inferior fija.</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- APPS -->
+<section id="apps" class="py-24 px-6 bg-ink text-white">
+  <div class="max-w-5xl mx-auto">
+    <div class="max-w-lg mb-14">
+      <p class="text-coral-400 font-bold text-sm tracking-widest uppercase mb-3">Más allá de landing pages</p>
+      <h2 class="display text-3xl sm:text-4xl font-bold">Pequeñas web apps</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <a href="../apps/task-tracker/index.html" target="_blank" class="group block rounded-xl border-2 border-white/15 hover:border-coral-500 overflow-hidden transition">
+        <div class="preview-clip aspect-video bg-[#f2f5f7]" style="--s: 0.222">
+          <iframe class="preview-frame" src="../apps/task-tracker/index.html" tabindex="-1"></iframe>
+        </div>
+        <div class="p-6">
+          <p class="text-coral-400 text-xs font-bold uppercase tracking-wide mb-2">React · Tablero de tareas</p>
+          <h3 class="display font-bold text-xl mb-2">DailyFlow</h3>
+          <p class="text-white/50 text-sm">Sidebar de proyectos, arrastrar y soltar, guardado local.</p>
+        </div>
+      </a>
+      <a href="../apps/budget-tracker/index.html" target="_blank" class="group block rounded-xl border-2 border-white/15 hover:border-coral-500 overflow-hidden transition">
+        <div class="preview-clip aspect-video bg-[#eef2ec]" style="--s: 0.222">
+          <iframe class="preview-frame" src="../apps/budget-tracker/index.html" tabindex="-1"></iframe>
+        </div>
+        <div class="p-6">
+          <p class="text-coral-400 text-xs font-bold uppercase tracking-wide mb-2">React · Finanzas personales</p>
+          <h3 class="display font-bold text-xl mb-2">PocketBudget</h3>
+          <p class="text-white/50 text-sm">Panel tipo libreta de banco + ledger continuo.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios" class="py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="max-w-lg mb-14">
+      <p class="text-coral-600 font-bold text-sm tracking-widest uppercase mb-3">Servicios</p>
+      <h2 class="display text-3xl sm:text-4xl font-bold">En qué te puedo ayudar</h2>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-0 border-2 border-ink rounded-xl overflow-hidden">
+      <div class="p-7 border-b-2 sm:border-b-0 sm:border-r-2 border-ink">
+        <h3 class="font-bold text-lg mb-2">Landing page individual</h3>
+        <p class="text-ink/55 text-sm mb-4">Una página, diseño a medida, responsiva, lista para publicar.</p>
+        <p class="font-bold text-coral-600">Desde $150 USD</p>
+      </div>
+      <div class="p-7 border-b-2 sm:border-b-0 sm:border-r-2 border-ink bg-coral-50 relative">
+        <span class="absolute top-4 right-4 bg-coral-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">Más pedido</span>
+        <h3 class="font-bold text-lg mb-2">Sitio de varias páginas</h3>
+        <p class="text-ink/55 text-sm mb-4">Landing + páginas internas, formularios y SEO básico.</p>
+        <p class="font-bold text-coral-600">Desde $350 USD</p>
+      </div>
+      <div class="p-7">
+        <h3 class="font-bold text-lg mb-2">Mini web app</h3>
+        <p class="text-ink/55 text-sm mb-4">Herramienta interactiva a medida con guardado de datos.</p>
+        <p class="font-bold text-coral-600">Desde $500 USD</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="py-24 px-6">
+  <div class="max-w-2xl mx-auto text-center">
+    <h2 class="display text-3xl sm:text-4xl font-bold mb-4">¿Tienes un proyecto en mente?</h2>
+    <p class="text-ink/55 mb-8">Encuéntrame en Fiverr o Upwork, o escríbeme directo.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#" class="press-btn bg-coral-500 hover:bg-coral-600 transition text-white font-semibold px-7 py-3.5 rounded-full">Ver perfil en Fiverr</a>
+      <a href="#" class="press-btn border-2 border-ink hover:border-coral-500 transition font-semibold px-7 py-3.5 rounded-full">Ver perfil en Upwork</a>
+    </div>
+  </div>
+</section>
+
+<footer class="py-10 px-6 border-t-2 border-ink">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink/45">
+    <p>© 2026 Tu Nombre. Todos los derechos reservados.</p>
+    <p>Hecho con HTML, Tailwind y React.</p>
+  </div>
+</footer>
+
+</body>
+</html>

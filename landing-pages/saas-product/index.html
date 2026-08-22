@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowly — Gestión de proyectos que por fin funciona</title>
+<meta name="description" content="Flowly ayuda a equipos pequeños a planear, dar seguimiento y entregar trabajo sin tareas repetitivas. Pruébalo gratis por 14 días.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { serif: ['Fraunces', 'serif'], sans: ['Inter', 'sans-serif'] },
+        colors: {
+          paper: '#fbf8f2',
+          ink: '#1c1a16',
+          clay: { 50:'#fdf2ec', 100:'#f8ddc9', 300:'#e8a674', 500:'#d9622b', 600:'#c14f1c', 700:'#9c3f16' },
+          pine: { 500:'#3f5b4d', 600:'#324a3d' }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #fbf8f2; }
+  h1,h2,h3,.serif { font-family: 'Fraunces', serif; }
+  .soft-shadow { box-shadow: 0 14px 32px -12px rgba(217,98,43,0.22), 0 2px 6px -2px rgba(28,26,22,0.08); }
+  .press-btn { transition: transform .15s ease, box-shadow .15s ease; }
+  .press-btn:hover { transform: translateY(-2px); }
+  .squiggle-underline { position: relative; display: inline-block; }
+  .squiggle-underline svg { position: absolute; left: 0; bottom: -0.12em; width: 100%; height: 0.3em; }
+  .card-outline { border: 1.5px solid rgba(28,26,22,0.1); }
+  .grain { background-image: radial-gradient(circle, rgba(28,26,22,0.035) 1px, transparent 1px); background-size: 14px 14px; }
+</style>
+</head>
+<body class="text-ink antialiased">
+
+<!-- NAV -->
+<header class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+  <div class="flex items-center gap-2.5 font-semibold text-lg">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 20C4 20 7 6 13 6C19 6 16 20 22 20" stroke="#d9622b" stroke-width="2.4" stroke-linecap="round"/></svg>
+    Flowly
+  </div>
+  <nav class="hidden md:flex items-center gap-9 text-sm text-ink/70">
+    <a href="#features" class="hover:text-ink transition">Funciones</a>
+    <a href="#workflow" class="hover:text-ink transition">Cómo funciona</a>
+    <a href="#pricing" class="hover:text-ink transition">Precios</a>
+    <a href="#faq" class="hover:text-ink transition">Preguntas</a>
+  </nav>
+  <a href="#pricing" class="press-btn text-sm font-semibold bg-ink text-paper px-5 py-2.5 rounded-full">Prueba gratis</a>
+</header>
+
+<!-- HERO -->
+<section class="max-w-6xl mx-auto px-6 pt-10 pb-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-16 items-center">
+  <div>
+    <p class="inline-flex items-center gap-2 text-xs font-semibold text-clay-600 bg-clay-50 px-3 py-1.5 rounded-full mb-7">
+      Ahora con resúmenes de tareas con IA
+    </p>
+    <h1 class="text-4xl sm:text-5xl lg:text-[3.4rem] font-medium leading-[1.08] mb-6 tracking-tight">
+      Gestión de proyectos que por fin
+      <span class="squiggle-underline text-clay-600">funciona
+        <svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 8C40 2 70 10 100 6C130 2 160 10 198 5" stroke="#d9622b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      </span>.
+    </h1>
+    <p class="text-lg text-ink/60 max-w-md mb-9 leading-relaxed">
+      Un solo lugar para planear sprints, dar seguimiento al avance y entregar a tiempo — sin saltar entre otras cinco herramientas.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4">
+      <a href="#pricing" class="press-btn soft-shadow text-center bg-clay-500 hover:bg-clay-600 transition text-white font-semibold px-7 py-3.5 rounded-full">Empieza tu prueba gratis</a>
+      <a href="#workflow" class="press-btn text-center border border-ink/15 hover:border-ink/30 transition font-semibold px-7 py-3.5 rounded-full">Ver cómo funciona</a>
+    </div>
+    <p class="mt-5 text-xs text-ink/40">Sin tarjeta de crédito · Cancela cuando quieras</p>
+  </div>
+
+  <!-- Custom line-art illustration instead of a screenshot mockup -->
+  <div class="relative">
+    <svg viewBox="0 0 420 360" class="w-full h-auto">
+      <circle cx="210" cy="180" r="150" fill="#f8ddc9" opacity="0.5"/>
+      <rect x="60" y="70" width="300" height="220" rx="18" fill="#fbf8f2" stroke="#1c1a16" stroke-width="1.5"/>
+      <line x1="60" y1="112" x2="360" y2="112" stroke="#1c1a16" stroke-width="1.2" opacity="0.15"/>
+      <circle cx="82" cy="91" r="4" fill="#d9622b"/>
+      <circle cx="98" cy="91" r="4" fill="#3f5b4d" opacity="0.5"/>
+      <circle cx="114" cy="91" r="4" fill="#1c1a16" opacity="0.2"/>
+
+      <rect x="82" y="132" width="70" height="90" rx="10" fill="none" stroke="#1c1a16" stroke-width="1.4"/>
+      <rect x="92" y="148" width="50" height="8" rx="4" fill="#1c1a16" opacity="0.12"/>
+      <rect x="92" y="164" width="34" height="8" rx="4" fill="#1c1a16" opacity="0.12"/>
+
+      <rect x="168" y="132" width="70" height="120" rx="10" fill="#d9622b" opacity="0.12" stroke="#d9622b" stroke-width="1.4"/>
+      <rect x="178" y="148" width="50" height="8" rx="4" fill="#d9622b" opacity="0.4"/>
+      <rect x="178" y="164" width="40" height="8" rx="4" fill="#d9622b" opacity="0.4"/>
+      <path d="M178 190 l8 8 l16 -16" stroke="#c14f1c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="254" y="132" width="70" height="70" rx="10" fill="none" stroke="#1c1a16" stroke-width="1.4"/>
+      <path d="M266 168 l7 7 l17 -17" stroke="#3f5b4d" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <path d="M320 250 C340 230 350 210 345 190" stroke="#1c1a16" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/>
+      <path d="M340 196 l6 -8 l7 6" stroke="#1c1a16" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<section class="border-y border-ink/10 py-10 px-6">
+  <div class="max-w-5xl mx-auto">
+    <p class="text-center text-xs uppercase tracking-widest text-ink/35 mb-7">Con la confianza de equipos ágiles en</p>
+    <div class="flex flex-wrap items-center justify-center gap-x-12 gap-y-4 text-ink/40 font-semibold text-lg">
+      <span>Nimbus</span><span>Orbital</span><span>Kestrel</span><span>Lumen Labs</span><span>Northwind</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-28 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="max-w-lg mb-16">
+      <h2 class="text-3xl sm:text-4xl font-medium mb-4">Todo lo que tu equipo necesita.<br>Nada de lo que sobra.</h2>
+      <p class="text-ink/55 leading-relaxed">Flowly reemplaza la hoja de cálculo, las notas adhesivas y los tres canales de Slack que usas para saber "quién está haciendo qué".</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14">
+      <div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" class="mb-5"><path d="M6 20l6 6L28 8" stroke="#d9622b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 class="font-semibold text-lg mb-2">Tableros inteligentes</h3>
+        <p class="text-ink/55 text-sm leading-relaxed">Tableros de arrastrar y soltar que se ordenan solos por prioridad, fecha límite o responsable.</p>
+      </div>
+      <div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" class="mb-5"><path d="M17 4 L20 14 L30 14 L22 20 L25 30 L17 24 L9 30 L12 20 L4 14 L14 14 Z" stroke="#3f5b4d" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <h3 class="font-semibold text-lg mb-2">Resúmenes con IA</h3>
+        <p class="text-ink/55 text-sm leading-relaxed">Recibe un resumen en lenguaje simple de lo que se entregó esta semana.</p>
+      </div>
+      <div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" class="mb-5"><circle cx="17" cy="17" r="13" stroke="#1c1a16" stroke-opacity="0.5" stroke-width="1.6"/><path d="M17 10v7l5 3" stroke="#d9622b" stroke-width="2" stroke-linecap="round"/></svg>
+        <h3 class="font-semibold text-lg mb-2">Cronogramas de sprint</h3>
+        <p class="text-ink/55 text-sm leading-relaxed">Mira qué va en tiempo y qué se está atrasando, antes de que sea una urgencia.</p>
+      </div>
+      <div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" class="mb-5"><path d="M6 27v-3a6 6 0 016-6h5a6 6 0 016 6v3" stroke="#1c1a16" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="10" r="5" stroke="#1c1a16" stroke-opacity="0.5" stroke-width="1.6"/><path d="M24 8c3 .5 5 3 5 6s-1 4-3 5" stroke="#d9622b" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <h3 class="font-semibold text-lg mb-2">Hecho para equipos pequeños</h3>
+        <p class="text-ink/55 text-sm leading-relaxed">Invita a tu equipo y empieza a planear en menos de cinco minutos.</p>
+      </div>
+      <div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" class="mb-5"><rect x="5" y="5" width="10" height="10" rx="2" stroke="#3f5b4d" stroke-width="1.6"/><rect x="19" y="5" width="10" height="10" rx="2" stroke="#1c1a16" stroke-opacity="0.4" stroke-width="1.6"/><rect x="5" y="19" width="10" height="10" rx="2" stroke="#1c1a16" stroke-opacity="0.4" stroke-width="1.6"/><rect x="19" y="19" width="10" height="10" rx="2" stroke="#d9622b" stroke-width="1.6"/></svg>
+        <h3 class="font-semibold text-lg mb-2">Integraciones</h3>
+        <p class="text-ink/55 text-sm leading-relaxed">Se conecta con Slack, GitHub y Google Calendar sin fricción.</p>
+      </div>
+      <div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" class="mb-5"><path d="M17 3l11 5v8c0 8-5.5 12.5-11 15-5.5-2.5-11-7-11-15V8l11-5z" stroke="#1c1a16" stroke-opacity="0.5" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <h3 class="font-semibold text-lg mb-2">Seguridad de nivel empresarial</h3>
+        <p class="text-ink/55 text-sm leading-relaxed">Cifrado de extremo a extremo — tu roadmap sigue siendo tuyo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section id="workflow" class="py-24 px-6 bg-clay-50/60">
+  <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+    <div>
+      <h2 class="text-3xl sm:text-4xl font-medium mb-8">De la idea a lo entregado,<br>en tres pasos.</h2>
+      <div class="space-y-7">
+        <div class="flex gap-5">
+          <span class="serif text-2xl text-clay-500 w-8 flex-shrink-0">1</span>
+          <div><h3 class="font-semibold mb-1">Planea el sprint</h3><p class="text-ink/55 text-sm">Agrega tareas, asigna responsables y define fechas en minutos, no en juntas.</p></div>
+        </div>
+        <div class="flex gap-5">
+          <span class="serif text-2xl text-clay-500 w-8 flex-shrink-0">2</span>
+          <div><h3 class="font-semibold mb-1">Da seguimiento en tiempo real</h3><p class="text-ink/55 text-sm">Todos ven el mismo tablero en vivo. Sin juntas de estatus.</p></div>
+        </div>
+        <div class="flex gap-5">
+          <span class="serif text-2xl text-clay-500 w-8 flex-shrink-0">3</span>
+          <div><h3 class="font-semibold mb-1">Entrega con confianza</h3><p class="text-ink/55 text-sm">Cierra el sprint, recibe un resumen automático y arranca el siguiente.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-paper rounded-2xl card-outline p-9 soft-shadow relative">
+      <svg width="34" height="26" viewBox="0 0 34 26" fill="none" class="mb-5 opacity-30"><path d="M2 12C2 6 6 2 12 2c3 0 5 1.5 6 3.5C19 3.5 21 2 24 2c6 0 10 4 10 10 0 8-10 12-17 12S2 20 2 12z" stroke="#1c1a16" stroke-width="1.4"/></svg>
+      <blockquote class="serif text-xl leading-relaxed mb-7">
+        "Eliminamos por completo la junta semanal de estatus. El tablero de Flowly <em>es</em> la junta de estatus ahora."
+      </blockquote>
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-full bg-clay-100 flex items-center justify-center serif text-clay-600 font-semibold">MT</div>
+        <div><p class="font-semibold text-sm">Maya Torres</p><p class="text-ink/40 text-xs">Head of Product, Kestrel</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="py-28 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center max-w-lg mx-auto mb-16">
+      <h2 class="text-3xl sm:text-4xl font-medium mb-4">Precios simples. Sin sorpresas.</h2>
+      <p class="text-ink/55">Empieza gratis. Sube de plan cuando tu equipo crezca.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="rounded-2xl card-outline p-8">
+        <h3 class="font-semibold text-lg">Starter</h3>
+        <p class="text-ink/45 text-sm mt-1">Para creadores solo</p>
+        <p class="mt-6 text-4xl serif font-medium">$0</p>
+        <p class="text-ink/40 text-sm mb-6">para siempre</p>
+        <ul class="space-y-2.5 text-sm text-ink/65 mb-8">
+          <li>Hasta 3 proyectos</li>
+          <li>1 miembro de equipo</li>
+          <li>Tableros básicos</li>
+        </ul>
+        <a href="#" class="press-btn block text-center border border-ink/15 hover:border-ink/30 transition font-semibold py-3 rounded-full">Comenzar</a>
+      </div>
+      <div class="rounded-2xl p-8 bg-ink text-paper relative soft-shadow">
+        <span class="absolute -top-3 left-8 bg-clay-500 text-white text-xs font-semibold px-3 py-1 rounded-full">Más popular</span>
+        <h3 class="font-semibold text-lg">Team</h3>
+        <p class="text-paper/50 text-sm mt-1">Para equipos en crecimiento</p>
+        <p class="mt-6 text-4xl serif font-medium">$12<span class="text-lg font-normal text-paper/50">/usuario/mes</span></p>
+        <p class="text-paper/40 text-sm mb-6">facturado anualmente</p>
+        <ul class="space-y-2.5 text-sm text-paper/75 mb-8">
+          <li>Proyectos ilimitados</li>
+          <li>Hasta 20 miembros</li>
+          <li>Resúmenes con IA</li>
+          <li>Integraciones</li>
+        </ul>
+        <a href="#" class="press-btn block text-center bg-clay-500 hover:bg-clay-600 transition font-semibold py-3 rounded-full">Empezar prueba gratis</a>
+      </div>
+      <div class="rounded-2xl card-outline p-8">
+        <h3 class="font-semibold text-lg">Business</h3>
+        <p class="text-ink/45 text-sm mt-1">Para organizaciones en expansión</p>
+        <p class="mt-6 text-4xl serif font-medium">$24<span class="text-lg font-normal text-ink/45">/usuario/mes</span></p>
+        <p class="text-ink/40 text-sm mb-6">facturado anualmente</p>
+        <ul class="space-y-2.5 text-sm text-ink/65 mb-8">
+          <li>Todo lo de Team</li>
+          <li>SSO y permisos</li>
+          <li>Soporte prioritario</li>
+        </ul>
+        <a href="#" class="press-btn block text-center border border-ink/15 hover:border-ink/30 transition font-semibold py-3 rounded-full">Contactar ventas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="py-24 px-6 bg-clay-50/60">
+  <div class="max-w-2xl mx-auto">
+    <h2 class="text-3xl font-medium text-center mb-12">Preguntas frecuentes</h2>
+    <div class="space-y-3">
+      <details class="group bg-paper card-outline rounded-xl p-5">
+        <summary class="font-medium cursor-pointer list-none flex justify-between items-center">¿Hay un plan gratuito?<span class="text-clay-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-ink/55 text-sm mt-3">Sí — Starter es gratis para siempre, hasta 3 proyectos y 1 miembro de equipo.</p>
+      </details>
+      <details class="group bg-paper card-outline rounded-xl p-5">
+        <summary class="font-medium cursor-pointer list-none flex justify-between items-center">¿Puedo cancelar cuando quiera?<span class="text-clay-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-ink/55 text-sm mt-3">Claro. Sin contratos ni penalizaciones — cancela con un clic.</p>
+      </details>
+      <details class="group bg-paper card-outline rounded-xl p-5">
+        <summary class="font-medium cursor-pointer list-none flex justify-between items-center">¿Flowly se integra con nuestras herramientas?<span class="text-clay-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-ink/55 text-sm mt-3">Sí, se conecta con Slack, GitHub y Google Calendar desde el primer día.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-24 px-6">
+  <div class="max-w-3xl mx-auto text-center rounded-3xl card-outline p-14 relative overflow-hidden">
+    <svg viewBox="0 0 40 40" class="absolute -top-4 -right-4 w-24 h-24 opacity-[0.08]"><path d="M20 2C20 2 24 16 38 20C24 24 20 38 20 38C20 38 16 24 2 20C16 16 20 2 20 2Z" fill="#d9622b"/></svg>
+    <h2 class="text-3xl sm:text-4xl font-medium mb-4">¿Listo para dejar de perseguir<br>actualizaciones de estatus?</h2>
+    <p class="text-ink/55 mb-8 max-w-md mx-auto">Únete a cientos de equipos que entregan más rápido con Flowly.</p>
+    <a href="#" class="press-btn soft-shadow inline-block bg-clay-500 hover:bg-clay-600 transition text-white font-semibold px-8 py-3.5 rounded-full">Empieza tu prueba gratis</a>
+  </div>
+</section>
+
+<footer class="border-t border-ink/10 py-10 px-6">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink/40">
+    <p>© 2026 Flowly, Inc.</p>
+    <div class="flex gap-6">
+      <a href="#" class="hover:text-ink/70 transition">Privacidad</a>
+      <a href="#" class="hover:text-ink/70 transition">Términos</a>
+      <a href="#" class="hover:text-ink/70 transition">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
